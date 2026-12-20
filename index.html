@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kör Transfer & Penaltı — 2 Kişilik Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 75%);
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .pitch {
+      background: repeating-linear-gradient(0deg, #15803d 0 26px, #166534 26px 52px);
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.55);
+    }
+    .btn-tap { transition: transform 0.1s ease, opacity 0.15s ease; }
+    .btn-tap:active:not(:disabled) { transform: scale(0.96); }
+    .btn-tap:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-3 sm:p-4">
+  <div id="app" class="w-full max-w-lg bg-slate-900/95 border border-slate-700/80 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4"></div>
+
+  <script>
+    const AUCTION_SECONDS = 3.0;
+    const DIRS = ["left", "center", "right"];
+    const LABELS = { left: "SOL", center: "ORTA", right: "SAĞ" };
+    const COLOR_PRESETS = [
+      { id: "gs", label: "Sarı-Kırmızı", primary: "#f59e0b", secondary: "#dc2626", badge: "bg-amber-500/20 text-amber-300 border-amber-400/40" },
+      { id: "bjk", label: "Siyah-Beyaz", primary: "#e2e8f0", secondary: "#1e293b", badge: "bg-slate-700 text-slate-100 border-slate-500/50" },
+      { id: "fb", label: "Lacivert-Sarı", primary: "#2563eb", secondary: "#facc15", badge: "bg-blue-500/20 text-blue-300 border-blue-400/40" },
+      { id: "ts", label: "Bordo-Mavi", primary: "#9f1239", secondary: "#0284c7", badge: "bg-rose-500/20 text-rose-300 border-rose-400/40" },
+      { id: "em", label: "Zümrüt-Altın", primary: "#10b981", secondary: "#eab308", badge: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40" }
+    ];
+
+    const GOAL_ANTHEMS = [
+      { id: "bayern", label: "Bayern Münih", files: ["Bayern Münih Gol Müziği.mp3", "bayern.mp3"], start: 0, end: 8, vol: 0.92 },
+      { id: "freed", label: "Freed From Desire", files: ["Gala - Freed From Desire.mp3", "freed.mp3"], start: 56, end: 62, vol: 0.92 },
+      { id: "leverkusen", label: "Bayer Leverkusen", files: ["leverkusen gol sesi.mp4"], start: 3, end: 10, vol: 0.92 }
+    ];
+
+    const PenaltyAudio = (() => {
+      const tracks = {
+        tension: Object.assign(document.createElement("audio"), { src: encodeURI("tribün baskı sesi.mp4"), preload: "auto" }),
+        messiMiss: Object.assign(document.createElement("audio"), { src: encodeURI("messi kaçırıyor .mp4"), preload: "auto" })
+      };
+      let activeAnthem = null, muted = false, clipTimer = null, loopTimer = null;
+
+      function clearTimers() { clearTimeout(clipTimer); clearTimeout(loopTimer); clipTimer = null; loopTimer = null; }
+      function stopAll() {
+        clearTimers();
+        Object.values(tracks).forEach(el => { try { el.pause(); el.currentTime = 0; } catch {} });
+        if (activeAnthem) { try { activeAnthem.pause(); activeAnthem.currentTime = 0; } catch {} activeAnthem = null; }
+      }
+      function playSegment(el, startSec, endSec, vol, onLoop) {
+        if (muted) return;
+        const run = () => {
+          if (muted) return;
+          try { el.currentTime = startSec; } catch {}
+          el.volume = vol;
+          el.play().then(() => {
+            clipTimer = setTimeout(() => { try { el.pause(); } catch {} if (onLoop) loopTimer = setTimeout(onLoop, 120); }, Math.max(500, (endSec - startSec) * 1000));
+          }).catch(() => { if (onLoop) loopTimer = setTimeout(onLoop, 600); });
+        };
+        if (el.readyState >= 1) run();
+        else el.addEventListener("loadedmetadata", run, { once: true });
+      }
+      function tryAnthemFiles(anthem, idx = 0) {
+        if (muted || idx >= anthem.files.length) return;
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.src = encodeURI(anthem.files[idx]);
+        activeAnthem = audio;
+        let started = false;
+        const begin = () => {
+          if (started || muted || activeAnthem !== audio) return;
+          started = true;
+          try { audio.currentTime = anthem.start; } catch {}
+          audio.volume = anthem.vol;
+          audio.play().then(() => {
+            clipTimer = setTimeout(() => { try { audio.pause(); } catch {} }, Math.max(800, (anthem.end - anthem.start) * 1000));
+          }).catch(() => tryAnthemFiles(anthem, idx + 1));
+        };
+        audio.addEventListener("loadedmetadata", begin, { once: true });
+        audio.addEventListener("error", () => tryAnthemFiles(anthem, idx + 1), { once: true });
+        audio.load();
+      }
+      return {
+        toggleMute() { muted = !muted; if (muted) stopAll(); return muted; },
+        startTension() { stopAll(); const loop = () => playSegment(tracks.tension, 18, 46, 0.36, loop); loop(); },
+        playGoalByIndex(idx) {
+          stopAll();
+          const chosen = GOAL_ANTHEMS[idx % GOAL_ANTHEMS.length];
+          tryAnthemFiles(chosen, 0);
+          return chosen.label;
+        },
+        playMessiNoNo() {
+          stopAll();
+          playSegment(tracks.messiMiss, 70, 75, 0.96);
+        },
+        stopAll
+      };
+    })();
+
+    const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const shuffle = arr => [...arr].sort(() => Math.random() - 0.5);
+    const makeStats = () => ({ goals: 0, misses: 0, saves: 0, conceded: 0, clutchGoals: 0 });
+    const getPreset = id => COLOR_PRESETS.find(c => c.id === id) || COLOR_PRESETS[0];
+    const teamNeeds = (t, role) => role === "GK" ? !t.gk : t.shooters.length < 5;
+    const teamFull = t => !!t.gk && t.shooters.length >= 5;
+
+    const urlParams = new URLSearchParams(location.search);
+    const joinRoomCode = (urlParams.get("room") || "").trim().toUpperCase();
+
+    let peer = null, conn = null, auctionTimer = null, lotResolveTimer = null;
+
+    const net = {
+      role: joinRoomCode ? "GUEST" : "HOST",
+      roomCode: joinRoomCode || "",
+      status: joinRoomCode ? "Odaya bağlanmaya hazır" : "Oda kurulmadı",
+      connected: false,
+      copied: false
+    };
+
+    const localForm = {
+      name: joinRoomCode ? "Deplasman SK" : "Ev Sahibi SK",
+      colorId: joinRoomCode ? "bjk" : "gs"
+    };
+
+    const state = {
+      screen: "LOBBY",
+      muted: false,
+      teams: [
+        { name: "Ev Sahibi SK", colorId: "gs", budget: 20, gk: null, shooters: [], ready: false },
+        { name: "Deplasman SK", colorId: "bjk", budget: 20, gk: null, shooters: [], ready: false }
+      ],
+      pool: [], auctionIdx: 0, timeLeft: AUCTION_SECONDS, highestBid: 0, highestTeam: null,
+      auctionLog: "Açık artırma hazır.",
+      pen: {
+        round: 0, sudden: false, g1: 0, g2: 0, phase: "SHOOTER",
+        shooterDir: null, keeperDir: null,
+        ballPos: "bottom-5 left-1/2 -translate-x-1/2",
+        keeperPos: "top-6 left-1/2 -translate-x-1/2",
+        log: "", probInfo: "", lastFx: null
+      },
+      fxSeq: 0
+    };
+
+    function genRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 5 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+    function getInviteLink() {
+      const u = new URL(location.href);
+      u.searchParams.set("room", net.roomCode);
+      return u.toString();
+    }
+    function copyInviteLink() {
+      if (navigator.clipboard) navigator.clipboard.writeText(getInviteLink()).catch(() => {});
+      net.copied = true; render();
+      setTimeout(() => { net.copied = false; render(); }, 2200);
+    }
+    function syncToGuest(extra = {}) {
+      if (net.role !== "HOST" || !conn || !conn.open) return;
+      if (extra.tickOnly) {
+        conn.send({
+          type: "TICK",
+          timeLeft: state.timeLeft,
+          highestBid: state.highestBid,
+          highestTeam: state.highestTeam,
+          auctionLog: state.auctionLog
+        });
+        return;
+      }
+      conn.send({ type: "SYNC", state });
+    }
+    function sendToHost(payload) {
+      if (net.role === "HOST") { handleGuestMessage(payload); return; }
+      if (conn && conn.open) conn.send(payload);
+    }
+
+    function createHostRoom() {
+      if (peer) { try { peer.destroy(); } catch {} }
+      net.role = "HOST"; net.roomCode = genRoomCode(); net.status = "Oda açılıyor...";
+      state.teams[0].name = (localForm.name || "Ev Sahibi SK").trim();
+      state.teams[0].colorId = localForm.colorId;
+      render();
+      peer = new Peer("PENALTI-" + net.roomCode);
+      peer.on("open", () => { net.status = "Oda hazır! Linki arkadaşına at..."; copyInviteLink(); render(); });
+      peer.on("connection", c => {
+        conn = c;
+        conn.on("open", () => { net.connected = true; net.status = "Arkadaşın bağlandı!"; syncToGuest(); render(); });
+        conn.on("data", msg => handleGuestMessage(msg));
+        conn.on("close", () => { net.connected = false; net.status = "Bağlantı koptu."; render(); });
+      });
+      peer.on("error", err => { net.status = "Bağlantı hatası: " + (err.type || err.message); render(); });
+    }
+
+    function joinGuestRoom() {
+      if (peer) { try { peer.destroy(); } catch {} }
+      net.role = "GUEST"; net.status = "Odaya bağlanılıyor..."; render();
+      peer = new Peer();
+      peer.on("open", () => {
+        conn = peer.connect("PENALTI-" + net.roomCode, { reliable: true });
+        conn.on("open", () => {
+          net.connected = true;
+          net.status = "Bağlandı! Ev sahibinin başlatması bekleniyor...";
+          conn.send({ type: "GUEST_HELLO", name: (localForm.name || "Deplasman SK").trim(), colorId: localForm.colorId });
+          render();
+        });
+        conn.on("data", msg => {
+          if (msg.type === "TICK") {
+            state.timeLeft = msg.timeLeft;
+            state.highestBid = msg.highestBid;
+            state.highestTeam = msg.highestTeam;
+            state.auctionLog = msg.auctionLog;
+            render();
+            return;
+          }
+          if (msg.type === "SYNC") {
+            const prevFxSeq = state.fxSeq, prevScreen = state.screen, prevPhase = state.pen.phase;
+            Object.assign(state, msg.state);
+            if (state.screen === "PENALTY") {
+              if (state.pen.phase === "SHOOTER" && (prevScreen !== "PENALTY" || prevPhase === "RESULT")) PenaltyAudio.startTension();
+              if (state.fxSeq !== prevFxSeq && state.pen.lastFx) {
+                if (state.pen.lastFx.type === "GOAL") PenaltyAudio.playGoalByIndex(state.pen.lastFx.anthemIdx);
+                else PenaltyAudio.playMessiNoNo();
+              }
+            } else if (state.screen === "DONE") PenaltyAudio.stopAll();
+            render();
+          }
+        });
+        conn.on("close", () => { net.connected = false; net.status = "Ev sahibi odadan ayrıldı."; render(); });
+      });
+      peer.on("error", () => { net.status = "Oda bulunamadı."; render(); });
+    }
+
+    function handleGuestMessage(msg) {
+      if (net.role !== "HOST") return;
+      if (msg.type === "GUEST_HELLO") {
+        state.teams[1].name = (msg.name || "Deplasman SK").trim();
+        state.teams[1].colorId = msg.colorId || "bjk";
+        net.status = `${state.teams[1].name} odaya katıldı!`;
+        syncToGuest(); render();
+        return;
+      }
+      const teamIdx = Number(msg.teamIdx);
+      if (msg.type === "BID") hostPlaceBid(teamIdx);
+      else if (msg.type === "LINEUP_MOVE") hostMoveShooter(teamIdx, Number(msg.idx), Number(msg.dir));
+      else if (msg.type === "LINEUP_SORT") {
+        if (!state.teams[teamIdx]) return;
+        state.teams[teamIdx].shooters.sort((a, b) => b.rating - a.rating);
+        syncToGuest(); render();
+      } else if (msg.type === "LINEUP_READY") {
+        if (!state.teams[teamIdx]) return;
+        state.teams[teamIdx].ready = true;
+        if (state.teams[0].ready && state.teams[1].ready) hostStartPenalties();
+        else { syncToGuest(); render(); }
+      } else if (msg.type === "PEN_PICK") hostChoosePenaltyDir(teamIdx, msg.dir);
+      else if (msg.type === "PEN_NEXT") hostNextPenalty();
+    }
+
+    function buildBlindPool() {
+      const gks = shuffle([{ id: "gk1", role: "GK", name: "Kaleci #A", rating: 88 }, { id: "gk2", role: "GK", name: "Kaleci #B", rating: 64 }]);
+      const shooters = shuffle([
+        { id: "s1", role: "FW", name: "Oyuncu #01", rating: 92 }, { id: "s2", role: "FW", name: "Oyuncu #02", rating: 87 },
+        { id: "s3", role: "FW", name: "Oyuncu #03", rating: 83 }, { id: "s4", role: "FW", name: "Oyuncu #04", rating: 79 },
+        { id: "s5", role: "FW", name: "Oyuncu #05", rating: 75 }, { id: "s6", role: "FW", name: "Oyuncu #06", rating: 72 },
+        { id: "s7", role: "FW", name: "Oyuncu #07", rating: 68 }, { id: "s8", role: "FW", name: "Oyuncu #08", rating: 65 },
+        { id: "s9", role: "FW", name: "Oyuncu #09", rating: 61 }, { id: "s10", role: "FW", name: "Oyuncu #10", rating: 57 }
+      ]);
+      return shuffle([...gks, ...shooters]).map((p, i) => ({ ...p, marketCode: `KÖR-${String(i + 1).padStart(2, "0")}`, stats: makeStats() }));
+    }
+
+    function hostStartAuction() {
+      if (net.role !== "HOST" || !net.connected) return;
+      clearInterval(auctionTimer);
+      clearTimeout(lotResolveTimer);
+      state.teams[0].name = (localForm.name || "Ev Sahibi SK").trim();
+      state.teams[0].colorId = localForm.colorId;
+      state.teams.forEach(t => { t.budget = 20; t.gk = null; t.shooters = []; t.ready = false; });
+      state.pool = buildBlindPool(); state.auctionIdx = 0; state.screen = "AUCTION";
+      hostSetupLot();
+    }
+
+    function hostRunCountdown() {
+      clearInterval(auctionTimer);
+      state.timeLeft = AUCTION_SECONDS;
+      const tStart = performance.now();
+      auctionTimer = setInterval(() => {
+        state.timeLeft = Math.max(0, +(AUCTION_SECONDS - (performance.now() - tStart) / 1000).toFixed(1));
+        syncToGuest({ tickOnly: true });
+        render();
+        if (state.timeLeft <= 0) {
+          clearInterval(auctionTimer);
+          hostResolveLot();
+        }
+      }, 150);
+    }
+
+    function hostSetupLot() {
+      clearInterval(auctionTimer);
+      clearTimeout(lotResolveTimer);
+      if (state.auctionIdx >= state.pool.length || (teamFull(state.teams[0]) && teamFull(state.teams[1]))) {
+        fillRemainingSlots(); state.screen = "LINEUP"; syncToGuest(); render(); return;
+      }
+      const lot = state.pool[state.auctionIdx];
+      const can0 = teamNeeds(state.teams[0], lot.role) && state.teams[0].budget >= 1;
+      const can1 = teamNeeds(state.teams[1], lot.role) && state.teams[1].budget >= 1;
+      if (!can0 && !can1) {
+        state.auctionLog = `${lot.marketCode} pas geçildi.`;
+        state.auctionIdx++;
+        return hostSetupLot();
+      }
+      state.highestBid = 0; state.highestTeam = null;
+      state.auctionLog = `${lot.marketCode} (${lot.role === "GK" ? "Kaleci" : "Şutçu"}) • REY ${lot.rating} piyasada!`;
+      syncToGuest(); render(); hostRunCountdown();
+    }
+
+    function hostPlaceBid(teamIdx) {
+      if (state.screen !== "AUCTION") return;
+      const idx = Number(teamIdx);
+      const team = state.teams[idx], lot = state.pool[state.auctionIdx];
+      if (!team || !lot) return;
+      const nextBid = state.highestBid === 0 ? 1 : state.highestBid + 1;
+      if (!teamNeeds(team, lot.role)) {
+        state.auctionLog = `${team.name} için ${lot.role === "GK" ? "kaleci" : "şutçu"} kadrosu dolu.`;
+        syncToGuest(); render(); return;
+      }
+      if (team.budget < nextBid) {
+        state.auctionLog = `${team.name} bütçesi yetersiz (${team.budget}💰 < ${nextBid}).`;
+        syncToGuest(); render(); return;
+      }
+      state.highestBid = nextBid;
+      state.highestTeam = idx;
+      state.auctionLog = `${team.name} ${nextBid} papel teklif verdi! (3s yenilendi)`;
+      syncToGuest(); render(); hostRunCountdown();
+    }
+
+    function hostResolveLot() {
+      const lot = state.pool[state.auctionIdx];
+      if (lot && state.highestTeam !== null && state.highestBid > 0) {
+        const buyer = state.teams[state.highestTeam];
+        buyer.budget -= state.highestBid;
+        if (lot.role === "GK") buyer.gk = { ...lot, paid: state.highestBid, stats: makeStats() };
+        else buyer.shooters.push({ ...lot, paid: state.highestBid, stats: makeStats() });
+        state.auctionLog = `${buyer.name}, ${lot.marketCode} (REY ${lot.rating}) oyuncusunu ${state.highestBid} papelle aldı!`;
+      } else if (lot) {
+        state.auctionLog = `${lot.marketCode} (REY ${lot.rating}) satılmadı.`;
+      }
+      state.auctionIdx++;
+      syncToGuest(); render();
+      lotResolveTimer = setTimeout(hostSetupLot, 950);
+    }
+
+    function fillRemainingSlots() {
+      state.teams.forEach((t, idx) => {
+        if (!t.gk) t.gk = { id: `auto-gk-${idx}`, role: "GK", name: "Altyapı Kalecisi", rating: 55, paid: 0, stats: makeStats() };
+        while (t.shooters.length < 5) {
+          const n = t.shooters.length + 1;
+          t.shooters.push({ id: `auto-s-${idx}-${n}`, role: "FW", name: `Altyapı #${n}`, rating: 56, paid: 0, stats: makeStats() });
+        }
+      });
+    }
+
+    function hostMoveShooter(teamIdx, idx, dir) {
+      const list = state.teams[teamIdx]?.shooters;
+      if (!list) return;
+      const target = idx + dir;
+      if (target < 0 || target >= list.length) return;
+      [list[idx], list[target]] = [list[target], list[idx]];
+      syncToGuest(); render();
+    }
+
+    function hostStartPenalties() {
+      clearInterval(auctionTimer);
+      clearTimeout(lotResolveTimer);
+      state.teams.forEach(t => { t.gk.stats = makeStats(); t.shooters.forEach(s => { s.stats = makeStats(); }); });
+      state.screen = "PENALTY";
+      state.pen = { round: 0, sudden: false, g1: 0, g2: 0, phase: "SHOOTER", shooterDir: null, keeperDir: null, ballPos: "bottom-5 left-1/2 -translate-x-1/2", keeperPos: "top-6 left-1/2 -translate-x-1/2", log: "", probInfo: "", lastFx: null };
+      PenaltyAudio.startTension(); syncToGuest(); render();
+    }
+
+    function computeRatingSaveChance(keeperRating, shooterRating, isAway) {
+      const ratingDiff = keeperRating - shooterRating;
+      const awayPenalty = isAway ? 0.05 : 0;
+      return Math.max(0.05, Math.min(0.95, (ratingDiff + 100) / 100 + awayPenalty));
+    }
+
+    function hostChoosePenaltyDir(teamIdx, dir) {
+      if (state.screen !== "PENALTY") return;
+      const p = state.pen, isT1 = p.round % 2 === 0, shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
+
+      if (p.phase === "SHOOTER") {
+        if (teamIdx !== shooterTeamIdx) return;
+        p.shooterDir = dir; p.phase = "KEEPER";
+        syncToGuest(); render(); return;
+      }
+
+      if (p.phase === "KEEPER") {
+        if (teamIdx !== keeperTeamIdx) return;
+        p.keeperDir = dir;
+
+        const isAway = shooterTeamIdx === 1;
+        const shooterTeam = state.teams[shooterTeamIdx], keeperTeam = state.teams[keeperTeamIdx];
+        const shooter = shooterTeam.shooters[Math.floor(p.round / 2) % shooterTeam.shooters.length];
+        const keeper = keeperTeam.gk;
+
+        const sameCorner = p.shooterDir === p.keeperDir;
+        const saveChance = computeRatingSaveChance(keeper.rating, shooter.rating, isAway);
+
+        let outcome = "GOAL";
+        if (sameCorner) {
+          outcome = Math.random() < saveChance ? "SAVE" : "GOAL";
+        } else {
+          outcome = (isAway && Math.random() < 0.05) ? "MISS" : "GOAL";
+        }
+
+        const posMap = { left: "top-5 left-12", center: "top-5 left-1/2 -translate-x-1/2", right: "top-5 right-12" };
+        p.ballPos = posMap[p.shooterDir]; p.keeperPos = posMap[p.keeperDir];
+
+        const diff = keeper.rating - shooter.rating;
+        const diffText = diff >= 0 ? `+${diff}` : `${diff}`;
+        p.probInfo = sameCorner
+          ? `Doğru köşe • Fark ${diffText} (Kurtarma %${Math.round(saveChance * 100)})`
+          : `Ters köşe • Fark ${diffText}${isAway ? " • Deplasman +5%" : ""}`;
+
+        const isClutch = p.sudden || p.round >= 8;
+        state.fxSeq++;
+
+        if (outcome === "GOAL") {
+          if (shooterTeamIdx === 0) p.g1++; else p.g2++;
+          shooter.stats.goals++;
+          if (isClutch) shooter.stats.clutchGoals++;
+          keeper.stats.conceded++;
+          const anthemIdx = Math.floor(Math.random() * GOAL_ANTHEMS.length);
+          const anthemName = PenaltyAudio.playGoalByIndex(anthemIdx);
+          p.lastFx = { type: "GOAL", anthemIdx };
+          p.log = sameCorner
+            ? `GOOOL! Kaleci uzandı ama çok iyi vuruştu! • 🎵 ${anthemName}`
+            : `GOOOL! Çok iyi vuruştu, köşeyi buldu! • 🎵 ${anthemName}`;
+        } else {
+          shooter.stats.misses++;
+          PenaltyAudio.playMessiNoNo();
+          p.lastFx = { type: "MISS", anthemIdx: 0 };
+          if (outcome === "SAVE") {
+            keeper.stats.saves++;
+            p.log = p.shooterDir === "center"
+              ? `KURTARIŞ! Kaleci çok konsantre, topu kucakladı!`
+              : `KURTARIŞ! Kaleci son anda uzandı ve kurtardı!`;
+          } else {
+            p.log = `KAÇTI! Dışarı gitti, çerçeveyi bulamadı.`;
+          }
+        }
+
+        p.phase = "RESULT";
+        syncToGuest(); render();
+      }
+    }
+
+    function hostNextPenalty() {
+      if (net.role !== "HOST") return;
+      const p = state.pen; p.round++;
+      p.ballPos = "bottom-5 left-1/2 -translate-x-1/2"; p.keeperPos = "top-6 left-1/2 -translate-x-1/2";
+      p.shooterDir = null; p.keeperDir = null;
+      if (p.round >= 10 && p.round % 2 === 0) {
+        if (p.g1 !== p.g2) { PenaltyAudio.stopAll(); state.screen = "DONE"; syncToGuest(); render(); return; }
+        p.sudden = true;
+      }
+      p.phase = "SHOOTER"; PenaltyAudio.startTension(); syncToGuest(); render();
+    }
+
+    function evaluatePesRatings() {
+      const list = [];
+      state.teams.forEach(team => {
+        const color = getPreset(team.colorId).primary, gk = team.gk;
+        const gkScore = Math.max(5.0, Math.min(8.0, +(6.0 + gk.stats.saves * 0.75 - gk.stats.conceded * 0.25).toFixed(1)));
+        list.push({ teamName: team.name, teamColor: color, player: gk, pesRating: gkScore, valueScore: +(((gkScore - 4.8) * 10) / Math.max(1, gk.paid)).toFixed(2), summary: `${gk.stats.saves} Kurtarış • ${gk.stats.conceded} Gol Yedi` });
+        team.shooters.forEach(s => {
+          const sc = Math.max(5.0, Math.min(8.0, +(6.0 + s.stats.goals * 0.85 + s.stats.clutchGoals * 0.45 - s.stats.misses * 0.75).toFixed(1)));
+          list.push({ teamName: team.name, teamColor: color, player: s, pesRating: sc, valueScore: +(((sc - 4.8) * 10) / Math.max(1, s.paid)).toFixed(2), summary: `${s.stats.goals} Gol • ${s.stats.misses} Kaçan` });
+        });
+      });
+      return list;
+    }
+
+    function pesBadgeClass(r) {
+      if (r >= 7.5) return "bg-emerald-400 text-slate-950";
+      if (r >= 6.5) return "bg-amber-400 text-slate-950";
+      if (r >= 6.0) return "bg-sky-400 text-slate-950";
+      return "bg-slate-600 text-white";
+    }
+
+    function render() {
+      const root = document.getElementById("app"), myTeamIdx = net.role === "HOST" ? 0 : 1;
+      const [t0, t1] = state.teams, c0 = getPreset(t0.colorId), c1 = getPreset(t1.colorId);
+
+      if (state.screen === "LOBBY") {
+        const myPreset = getPreset(localForm.colorId);
+        root.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div><h1 class="text-xl sm:text-2xl font-black">KÖR TRANSFER & PENALTI</h1><p class="text-xs text-slate-400">2 Kişilik Online • Reyting farkı %1 • Messi No No No</p></div>
+            <button onclick="state.muted=PenaltyAudio.toggleMute();render()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">${state.muted ? "🔇" : "🔊"}</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+            <div class="text-[11px] font-bold text-cyan-300">SENİN TAKIMIN (${myTeamIdx === 0 ? "EV SAHİBİ" : "DEPLASMAN • +5% KAÇIRMA"})</div>
+            <div class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full" style="background:${myPreset.primary};box-shadow:0 0 0 2px ${myPreset.secondary}"></span>
+              <input value="${esc(localForm.name)}" oninput="localForm.name=this.value" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${COLOR_PRESETS.map(p => `<button onclick="localForm.colorId='${p.id}';render()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${localForm.colorId===p.id ? p.badge : "bg-slate-900 text-slate-400 border-slate-800"}">${p.label}</button>`).join("")}
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-700 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between"><span class="font-bold text-slate-300">DURUM:</span><span class="font-bold ${net.connected ? "text-emerald-400" : "text-amber-300"}">${esc(net.status)}</span></div>
+            ${net.role === "HOST"
+              ? (!net.roomCode
+                  ? `<button onclick="createHostRoom()" class="btn-tap w-full py-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm">ODA KUR & DAVET LİNKİ OLUŞTUR</button>`
+                  : `<div class="space-y-2">
+                      <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+                        <span class="text-slate-400">Oda Kodu:</span><strong class="text-amber-400 tracking-widest">${net.roomCode}</strong>
+                        <button onclick="copyInviteLink()" class="ml-auto px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 font-bold">${net.copied ? "Kopyalandı ✓" : "Linki Kopyala"}</button>
+                      </div>
+                      <button ${!net.connected ? "disabled" : ""} onclick="hostStartAuction()" class="btn-tap w-full py-3.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">TRANSFERİ BAŞLAT (3s)</button>
+                    </div>`)
+              : `<div class="space-y-2">
+                  <div class="text-slate-400">Oda Kodu: <strong class="text-amber-400">${esc(net.roomCode)}</strong></div>
+                  <button ${net.connected ? "disabled" : ""} onclick="joinGuestRoom()" class="btn-tap w-full py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm">${net.connected ? "BAĞLANDI — EV SAHİBİ BEKLENİYOR" : "ODAYA KATIL"}</button>
+                </div>`}
+          </div>`;
+        return;
+      }
+
+      if (state.screen === "AUCTION") {
+        const lot = state.pool[state.auctionIdx], nextBid = state.highestBid === 0 ? 1 : state.highestBid + 1;
+        const myTeam = state.teams[myTeamIdx];
+        const reason = !lot
+          ? "Piyasa bitti"
+          : !teamNeeds(myTeam, lot.role)
+            ? (lot.role === "GK" ? "Kaleci kadron dolu" : "5 şutçu kadron dolu")
+            : myTeam.budget < nextBid
+              ? "Bütçe yetersiz"
+              : "";
+        const canBid = !reason;
+        root.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-slate-300">
+            <span>PİYASA ${Math.min(state.auctionIdx + 1, state.pool.length)} / ${state.pool.length}</span>
+            <span class="text-amber-400 text-sm">${state.timeLeft.toFixed(1)}s</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 transition-all duration-100" style="width:${(state.timeLeft/AUCTION_SECONDS)*100}%"></div></div>
+          <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-700 text-center space-y-1">
+            <div class="text-xs text-cyan-300 font-bold">${lot ? `${lot.marketCode} • ${lot.role==="GK" ? "KALECİ" : "ŞUTÇU"}` : "BİTTİ"}</div>
+            <div class="text-3xl font-black text-amber-400">${lot ? `REY ${lot.rating}` : "KADROLAR HAZIR"}</div>
+            <div class="text-xs text-amber-300">${state.highestTeam !== null ? `En yüksek: ${esc(state.teams[state.highestTeam].name)} (${state.highestBid} papel)` : "Henüz teklif yok"}</div>
+          </div>
+          <div class="text-center text-xs text-slate-300 min-h-[18px]">${esc(state.auctionLog)}</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            ${[t0, t1].map((t, idx) => `<div class="p-2.5 rounded-xl bg-slate-950/80 border ${idx===myTeamIdx ? "border-amber-400/50" : "border-slate-800"}"><div class="flex justify-between font-bold"><span class="truncate">${esc(t.name)}</span><span class="text-emerald-400">${t.budget}💰</span></div><div class="text-[11px] text-slate-400">GK: ${t.gk ? t.gk.rating : "-"} • Şutçu: ${t.shooters.length}/5</div></div>`).join("")}
+          </div>
+          <button ${!canBid ? "disabled" : ""} onclick="sendToHost({ type: 'BID', teamIdx: ${myTeamIdx} })" class="btn-tap w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-base">TEKLİF VER (${nextBid} PAPEL)</button>
+          ${reason ? `<div class="text-center text-[11px] text-rose-300 font-semibold">${esc(reason)}</div>` : ""}`;
+        return;
+      }
+
+      if (state.screen === "LINEUP") {
+        const myTeam = state.teams[myTeamIdx], oppTeam = state.teams[1 - myTeamIdx];
+        root.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div><h2 class="text-xl font-black">ŞUTÖR SIRANI SEÇ</h2><p class="text-xs text-slate-400">Rakip senin sıranı görmez • 5. sıra kritik şut!</p></div>
+            <button onclick="sendToHost({ type: 'LINEUP_SORT', teamIdx: ${myTeamIdx} })" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-800 text-cyan-300 font-bold">REY Sırala</button>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-950/85 border border-slate-800 space-y-2">
+            <div class="text-xs text-emerald-300 font-bold">🧤 Kalecin: ${esc(myTeam.gk.name)} (REY ${myTeam.gk.rating})</div>
+            <div class="space-y-1.5">
+              ${myTeam.shooters.map((s, sIdx) => `
+                <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                  <span class="truncate"><strong class="text-amber-400">${sIdx+1}.</strong> ${esc(s.name)} <span class="text-slate-400">(REY ${s.rating} • ${s.paid}💰)</span></span>
+                  <div class="flex gap-1.5">
+                    <button ${sIdx===0 || myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_MOVE', teamIdx: ${myTeamIdx}, idx: ${sIdx}, dir: -1 })" class="px-2 py-1 rounded bg-slate-800 font-bold">↑</button>
+                    <button ${sIdx===myTeam.shooters.length-1 || myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_MOVE', teamIdx: ${myTeamIdx}, idx: ${sIdx}, dir: 1 })" class="px-2 py-1 rounded bg-slate-800 font-bold">↓</button>
+                  </div>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div class="text-center text-xs text-slate-400">${esc(oppTeam.name)}: ${oppTeam.ready ? "<span class='text-emerald-400 font-bold'>Hazır ✓</span>" : "Sırasını ayarlıyor..."}</div>
+          <button ${myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_READY', teamIdx: ${myTeamIdx} })" class="btn-tap w-full py-3.5 rounded-2xl bg-emerald-400 text-slate-950 font-black">${myTeam.ready ? "RAKİP BEKLENİYOR..." : "SIRAM HAZIR ⚽"}</button>`;
+        return;
+      }
+
+      if (state.screen === "PENALTY") {
+        const p = state.pen, isT1 = p.round % 2 === 0, shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
+        const shooterTeam = state.teams[shooterTeamIdx], keeperTeam = state.teams[keeperTeamIdx];
+        const shooterIdx = Math.floor(p.round / 2) % shooterTeam.shooters.length, shooter = shooterTeam.shooters[shooterIdx];
+        const isMyTurn = (p.phase === "SHOOTER" && myTeamIdx === shooterTeamIdx) || (p.phase === "KEEPER" && myTeamIdx === keeperTeamIdx);
+        const turnTitle = p.phase === "SHOOTER"
+          ? `${shooterTeam.name} • #${shooterIdx + 1} ${shooter.name} (REY ${shooter.rating})${shooterTeamIdx === 1 ? " [DEP +5%]" : ""}`
+          : `${keeperTeam.name} Kalecisi (REY ${keeperTeam.gk.rating})`;
+
+        root.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-slate-300">
+            <span>PENALTI ${p.round+1} ${p.sudden ? "• SERİ" : "/ 10"}</span>
+            <button onclick="state.muted=PenaltyAudio.toggleMute();render()" class="px-2.5 py-1 rounded-lg bg-slate-800">${state.muted ? "🔇" : "🔊"}</button>
+          </div>
+          <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-2.5 font-black">
+            <span style="color:${c0.primary}">${esc(t0.name)}</span>
+            <span class="text-xl text-amber-400">${p.g1} - ${p.g2}</span>
+            <span style="color:${c1.primary}">${esc(t1.name)}</span>
+          </div>
+          <div class="pitch rounded-2xl h-52 relative overflow-hidden">
+            <div class="absolute top-0 inset-x-10 h-11 border-b-4 border-x-4 border-white/90 bg-white/10"></div>
+            <div class="absolute ${p.keeperPos} text-3xl transition-all duration-300">🧤</div>
+            <div class="absolute ${p.ballPos} text-2xl transition-all duration-300">⚽</div>
+          </div>
+          <div class="text-center space-y-0.5">
+            <div class="text-sm font-bold text-cyan-300">${p.phase === "RESULT" ? esc(p.log) : (isMyTurn ? `SENİN SIRAN (${p.phase === "SHOOTER" ? "ŞUTÖR" : "KALECİ"}): ${esc(turnTitle)}` : `RAKİP SEÇİM YAPIYOR... (${esc(turnTitle)})`)}</div>
+            ${p.probInfo ? `<div class="text-[11px] text-slate-400">${esc(p.probInfo)}</div>` : ""}
+          </div>
+          ${p.phase === "RESULT"
+            ? (net.role === "HOST"
+                ? `<button onclick="hostNextPenalty()" class="btn-tap w-full py-3.5 rounded-2xl bg-emerald-400 text-slate-950 font-black">SONRAKİ PENALTI</button>`
+                : `<div class="text-center text-xs text-amber-300 font-bold py-2">Ev sahibi sonraki penaltıyı başlatıyor...</div>`)
+            : (isMyTurn
+                ? `<div class="grid grid-cols-3 gap-2">${DIRS.map(d => `<button onclick="sendToHost({ type: 'PEN_PICK', teamIdx: ${myTeamIdx}, dir: '${d}' })" class="btn-tap py-4 rounded-xl bg-slate-800 border border-slate-600 font-black text-xs">${LABELS[d]}</button>`).join("")}</div>`
+                : `<div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-center text-xs text-slate-400 font-bold">🔒 Rakibin kararı gizli — hamle bekleniyor...</div>`)
+          }`;
+        return;
+      }
+
+      const winner = state.pen.g1 > state.pen.g2 ? t0 : t1, evaluated = evaluatePesRatings();
+      const mvp = [...evaluated].sort((a,b) => b.pesRating - a.pesRating || b.valueScore - a.valueScore)[0];
+      const byValue = [...evaluated].sort((a,b) => b.valueScore - a.valueScore || b.pesRating - a.pesRating);
+      const bargain = byValue[0];
+
+      root.innerHTML = `
+        <div class="text-center space-y-1">
+          <div class="text-4xl">🏆</div>
+          <h2 class="text-2xl font-black text-amber-400">${esc(winner.name)} KAZANDI!</h2>
+          <div class="text-base font-bold">${esc(t0.name)} ${state.pen.g1} - ${state.pen.g2} ${esc(t1.name)}</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/40">
+            <div class="text-[10px] font-black text-emerald-300">💎 F/P YILDIZI</div>
+            <div class="font-black text-sm truncate">${esc(bargain.player.name)}</div>
+            <div class="text-slate-300">${bargain.player.paid}💰 → PES ${bargain.pesRating.toFixed(1)}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/40">
+            <div class="text-[10px] font-black text-amber-300">⭐ MAÇIN ADAMI</div>
+            <div class="font-black text-sm truncate">${esc(mvp.player.name)}</div>
+            <div class="text-slate-300">${mvp.summary} → PES ${mvp.pesRating.toFixed(1)}</div>
+          </div>
+        </div>
+        <div class="space-y-1.5 max-h-60 overflow-y-auto">
+          ${byValue.map((item, i) => `
+            <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-bold truncate">#${i+1} <span style="color:${item.teamColor}">${esc(item.player.name)}</span> (${item.player.role} • ${item.player.paid}💰)</div>
+                <div class="text-[11px] text-slate-400">${esc(item.teamName)} • ${item.summary}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] text-cyan-300 font-bold">F/P ${item.valueScore}</span>
+                <span class="px-2 py-0.5 rounded-lg font-black ${pesBadgeClass(item.pesRating)}">${item.pesRating.toFixed(1)}</span>
+              </div>
+            </div>`).join("")}
+        </div>
+        ${net.role === "HOST"
+          ? `<button onclick="hostStartAuction()" class="btn-tap w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black">RÖVANŞ (YENİ TRANSFER)</button>`
+          : `<div class="text-center text-xs text-slate-400 font-bold py-2">Rövanş için ev sahibi bekleniyor...</div>`}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
