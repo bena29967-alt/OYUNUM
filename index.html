@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kör Transfer & Penaltı — 2 Kişilik Online</title>
+  <title>Kör Transfer & Penaltı — Deneme & Online</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -17,12 +17,100 @@
     }
     .pitch {
       background: repeating-linear-gradient(0deg, #15803d 0 26px, #166534 26px 52px);
-      border: 3px solid rgba(255,255,255,0.9);
+      border: 3px solid rgba(255,255,255,0.92);
       box-shadow: inset 0 0 36px rgba(0,0,0,0.55);
+    }
+    .goal-net {
+      background-color: rgba(255,255,255,0.14);
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.34) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.34) 1px, transparent 1px);
+      background-size: 9px 9px;
     }
     .btn-tap { transition: transform 0.1s ease, opacity 0.15s ease; }
     .btn-tap:active:not(:disabled) { transform: scale(0.96); }
     .btn-tap:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    @keyframes diveLeft { to { transform: translate(-50%, 0) translateX(-44px) rotate(-26deg); } }
+    @keyframes diveRight { to { transform: translate(-50%, 0) translateX(44px) rotate(26deg); } }
+    .dive-left { animation: diveLeft 0.32s ease-out forwards; }
+    .dive-right { animation: diveRight 0.32s ease-out forwards; }
+
+    @keyframes fanIdle {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-1.5px) rotate(2deg); }
+    }
+    @keyframes fanCheer {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-7px) scale(1.12); }
+    }
+    @keyframes fanSad {
+      0%, 100% { transform: translateY(2px) scale(0.94); opacity: 0.72; }
+      50% { transform: translateY(4px) scale(0.9); opacity: 0.58; }
+    }
+    @keyframes scarfWave {
+      0%, 100% { transform: rotate(-6deg) scaleX(1); }
+      50% { transform: rotate(6deg) scaleX(1.08); }
+    }
+    .fan-idle { animation: fanIdle 1.6s ease-in-out infinite; }
+    .fan-cheer { animation: fanCheer 0.38s ease-in-out infinite; }
+    .fan-sad { animation: fanSad 0.95s ease-in-out infinite; }
+    .scarf-wave { animation: scarfWave 0.42s ease-in-out infinite; }
+
+    @keyframes ballDepthShot {
+      0% { transform: scale(1); }
+      38% { transform: scale(1.62); }
+      76% { transform: scale(1.12); }
+      100% { transform: scale(var(--ball-end-scale, 0.82)); }
+    }
+    .ball-depth-shot { animation: ballDepthShot 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes fxGoalPop {
+      0% { opacity: 0; transform: scale(0.45); }
+      22% { opacity: 1; transform: scale(1.18); }
+      78% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(0.92); }
+    }
+    @keyframes fxMissShake {
+      0% { opacity: 0; transform: scale(1.28) translateX(0); }
+      16% { opacity: 1; transform: scale(0.98) translateX(-10px); }
+      32% { transform: scale(1) translateX(10px); }
+      48% { transform: scale(1) translateX(-7px); }
+      64% { transform: scale(1) translateX(6px); }
+      82% { opacity: 1; transform: scale(0.96) translateX(0); }
+      100% { opacity: 0; transform: scale(0.86); }
+    }
+    @keyframes fxSaveShine {
+      0% { opacity: 0; transform: scale(0.7); filter: brightness(1); }
+      25% { opacity: 1; transform: scale(1.12); filter: brightness(1.55); }
+      65% { opacity: 1; transform: scale(1); filter: brightness(1.25); }
+      100% { opacity: 0; transform: scale(0.94); filter: brightness(1); }
+    }
+    @keyframes particleBurst {
+      0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.25) rotate(var(--rot)); }
+    }
+    @keyframes shineSweep {
+      0% { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
+      35% { opacity: 0.95; }
+      100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+    }
+    @keyframes trophyBounce {
+      0% { opacity: 0; transform: scale(0.35) translateY(18px); }
+      65% { opacity: 1; transform: scale(1.15) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, -14px) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); }
+    }
+    .fx-goal-banner { animation: fxGoalPop 1.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .fx-miss-banner { animation: fxMissShake 1.5s ease-out forwards; }
+    .fx-save-banner { animation: fxSaveShine 1.55s ease-out forwards; }
+    .fx-particle { animation: particleBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .fx-shine-sweep { animation: shineSweep 1.15s ease-in-out forwards; }
+    .trophy-pop { animation: trophyBounce 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .confetti-piece { animation: confettiFall 2.2s ease-out infinite; }
   </style>
 </head>
 <body class="flex items-center justify-center p-3 sm:p-4">
@@ -45,6 +133,31 @@
       { id: "freed", label: "Freed From Desire", files: ["Gala - Freed From Desire.mp3", "freed.mp3"], start: 56, end: 62, vol: 0.92 },
       { id: "leverkusen", label: "Bayer Leverkusen", files: ["leverkusen gol sesi.mp4"], start: 3, end: 10, vol: 0.92 }
     ];
+
+    const PLAYER_POOL = {
+      gk: [
+        { id: "gk-oblak", role: "GK", name: "J. Oblak", league: "Dünya", rating: 88, gkSave: 88, shotPower: 52 },
+        { id: "gk-donnarumma", role: "GK", name: "G. Donnarumma", league: "Dünya", rating: 87, gkSave: 87, shotPower: 50 },
+        { id: "gk-terstegen", role: "GK", name: "M. ter Stegen", league: "Dünya", rating: 86, gkSave: 86, shotPower: 54 },
+        { id: "gk-martinez", role: "GK", name: "E. Martínez", league: "Dünya", rating: 85, gkSave: 85, shotPower: 55 },
+        { id: "gk-muslera", role: "GK", name: "F. Muslera", league: "Süper Lig", rating: 83, gkSave: 83, shotPower: 52 },
+        { id: "gk-livakovic", role: "GK", name: "D. Livaković", league: "Süper Lig", rating: 81, gkSave: 81, shotPower: 50 }
+      ],
+      fw: [
+        { id: "fw-messi", role: "FW", name: "L. Messi", league: "Dünya", rating: 88, gkSave: 40, shotPower: 88 },
+        { id: "fw-ronaldo", role: "FW", name: "Cristiano Ronaldo", league: "Dünya", rating: 87, gkSave: 42, shotPower: 87 },
+        { id: "fw-mbappe", role: "FW", name: "K. Mbappé", league: "Dünya", rating: 87, gkSave: 38, shotPower: 87 },
+        { id: "fw-haaland", role: "FW", name: "E. Haaland", league: "Dünya", rating: 86, gkSave: 40, shotPower: 86 },
+        { id: "fw-debruyne", role: "FW", name: "K. De Bruyne", league: "Dünya", rating: 86, gkSave: 42, shotPower: 86 },
+        { id: "fw-osimhen", role: "FW", name: "V. Osimhen", league: "Süper Lig", rating: 83, gkSave: 39, shotPower: 83 },
+        { id: "fw-icardi", role: "FW", name: "M. Icardi", league: "Süper Lig", rating: 82, gkSave: 40, shotPower: 82 },
+        { id: "fw-immobile", role: "FW", name: "C. Immobile", league: "Süper Lig", rating: 81, gkSave: 39, shotPower: 81 },
+        { id: "fw-dzeko", role: "FW", name: "E. Džeko", league: "Süper Lig", rating: 80, gkSave: 41, shotPower: 80 },
+        { id: "fw-tadic", role: "FW", name: "D. Tadić", league: "Süper Lig", rating: 79, gkSave: 40, shotPower: 79 },
+        { id: "fw-rafa", role: "FW", name: "Rafa Silva", league: "Süper Lig", rating: 78, gkSave: 38, shotPower: 78 },
+        { id: "fw-mertens", role: "FW", name: "D. Mertens", league: "Süper Lig", rating: 76, gkSave: 38, shotPower: 76 }
+      ]
+    };
 
     const PenaltyAudio = (() => {
       const tracks = {
@@ -119,39 +232,116 @@
     const urlParams = new URLSearchParams(location.search);
     const joinRoomCode = (urlParams.get("room") || "").trim().toUpperCase();
 
-    let peer = null, conn = null, auctionTimer = null, lotResolveTimer = null;
+    let peer = null, conn = null, auctionTimer = null, lotResolveTimer = null, fxHideTimer = null;
 
     const net = {
+      mode: joinRoomCode ? "ONLINE" : "LOCAL",
       role: joinRoomCode ? "GUEST" : "HOST",
       roomCode: joinRoomCode || "",
-      status: joinRoomCode ? "Odaya bağlanmaya hazır" : "Oda kurulmadı",
+      status: joinRoomCode ? "Odaya bağlanmaya hazır" : "Yerel deneme hazır",
       connected: false,
-      copied: false
+      copied: false,
+      localActiveTeam: 0
     };
 
     const localForm = {
-      name: joinRoomCode ? "Deplasman SK" : "Ev Sahibi SK",
-      colorId: joinRoomCode ? "bjk" : "gs"
+      name: joinRoomCode ? "Deplasman SK" : "Galata SK",
+      colorId: joinRoomCode ? "bjk" : "gs",
+      awayName: "Kartal SK",
+      awayColorId: "bjk"
     };
 
     const state = {
       screen: "LOBBY",
+      doneStep: "WINNER",
       muted: false,
       teams: [
-        { name: "Ev Sahibi SK", colorId: "gs", budget: 20, gk: null, shooters: [], ready: false },
-        { name: "Deplasman SK", colorId: "bjk", budget: 20, gk: null, shooters: [], ready: false }
+        { name: "Galata SK", colorId: "gs", budget: 20, gk: null, shooters: [], ready: false },
+        { name: "Kartal SK", colorId: "bjk", budget: 20, gk: null, shooters: [], ready: false }
       ],
       pool: [], auctionIdx: 0, timeLeft: AUCTION_SECONDS, highestBid: 0, highestTeam: null,
       auctionLog: "Açık artırma hazır.",
       pen: {
-        round: 0, sudden: false, g1: 0, g2: 0, phase: "SHOOTER",
+        round: 0, sudden: false, finished: false, winnerIdx: null,
+        g1: 0, g2: 0, marks1: [], marks2: [],
+        phase: "SHOOTER",
         shooterDir: null, keeperDir: null,
-        ballPos: "bottom-5 left-1/2 -translate-x-1/2",
-        keeperPos: "top-6 left-1/2 -translate-x-1/2",
+        ballLeftPct: 50, ballTopPct: 82, ballEndScale: 1,
+        ballShotAnim: false,
+        keeperLeftPct: 50, keeperTopPct: 16,
+        keeperDiveClass: "",
+        postHit: false,
+        crowdMood: "NEUTRAL",
+        crowdText: "Ev sahibi tribünü bekliyor",
+        shooterName: "", shooterRating: 82, shooterPower: 82,
+        keeperName: "", keeperRating: 84, keeperSave: 84,
         log: "", probInfo: "", lastFx: null
       },
       fxSeq: 0
     };
+
+    const fxUi = { activeType: null, activeTeamName: "", activeSeq: 0, particles: [] };
+
+    const CONFETTI_PIECES = Array.from({ length: 24 }, (_, i) => ({
+      left: `${(i * 4.2 + (i % 3) * 1.5).toFixed(1)}%`,
+      dx: `${((i % 2 === 0 ? 1 : -1) * (12 + (i % 5) * 8))}px`,
+      dy: `${170 + (i % 4) * 28}px`,
+      rot: `${((i % 2 === 0 ? 1 : -1) * (240 + (i % 6) * 65))}deg`,
+      delay: `${(i % 6) * 0.22}s`,
+      color: ["#facc15", "#34d399", "#38bdf8", "#f472b6", "#fb923c"][i % 5],
+      w: i % 2 === 0 ? 8 : 6,
+      h: i % 2 === 0 ? 5 : 9
+    }));
+
+    function buildParticles(kind) {
+      const colors = kind === "GOAL"
+        ? ["#2dd4bf", "#34d399", "#facc15", "#38bdf8", "#f472b6"]
+        : ["#ef4444", "#f87171", "#dc2626", "#fb7185"];
+      const count = kind === "GOAL" ? 22 : 14;
+      return Array.from({ length: count }, (_, i) => {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const dist = kind === "GOAL" ? 72 + Math.random() * 68 : 48 + Math.random() * 46;
+        return {
+          dx: `${Math.round(Math.cos(angle) * dist)}px`,
+          dy: `${Math.round(Math.sin(angle) * dist)}px`,
+          rot: `${Math.round((Math.random() - 0.5) * 420)}deg`,
+          color: colors[i % colors.length],
+          w: kind === "GOAL" ? (i % 2 === 0 ? 9 : 6) : 7,
+          h: kind === "GOAL" ? (i % 2 === 0 ? 5 : 9) : 7,
+          round: kind === "MISS"
+        };
+      });
+    }
+
+    function triggerResultFxOnce() {
+      const fx = state.pen.lastFx;
+      if (state.screen !== "PENALTY" || state.pen.phase !== "RESULT" || !fx) return;
+      if (state.fxSeq <= 0 || fxUi.activeSeq === state.fxSeq) return;
+      fxUi.activeSeq = state.fxSeq;
+      fxUi.activeType = fx.type;
+      fxUi.activeTeamName = fx.teamName || "";
+      fxUi.particles = fx.type === "SAVE" ? [] : buildParticles(fx.type);
+      clearTimeout(fxHideTimer);
+      fxHideTimer = setTimeout(() => {
+        fxUi.activeType = null;
+        fxUi.activeTeamName = "";
+        fxUi.particles = [];
+        render();
+      }, 1550);
+    }
+
+    function setMode(mode) {
+      net.mode = mode;
+      if (mode === "LOCAL") {
+        net.role = "HOST";
+        net.status = "Yerel deneme hazır (tek cihazda 2 takım)";
+        net.localActiveTeam = 0;
+      } else {
+        net.role = joinRoomCode ? "GUEST" : "HOST";
+        net.status = joinRoomCode ? "Odaya bağlanmaya hazır" : "Oda kurulmadı";
+      }
+      render();
+    }
 
     function genRoomCode() {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -168,28 +358,22 @@
       setTimeout(() => { net.copied = false; render(); }, 2200);
     }
     function syncToGuest(extra = {}) {
-      if (net.role !== "HOST" || !conn || !conn.open) return;
+      if (net.mode !== "ONLINE" || net.role !== "HOST" || !conn || !conn.open) return;
       if (extra.tickOnly) {
-        conn.send({
-          type: "TICK",
-          timeLeft: state.timeLeft,
-          highestBid: state.highestBid,
-          highestTeam: state.highestTeam,
-          auctionLog: state.auctionLog
-        });
+        conn.send({ type: "TICK", timeLeft: state.timeLeft, highestBid: state.highestBid, highestTeam: state.highestTeam, auctionLog: state.auctionLog });
         return;
       }
       conn.send({ type: "SYNC", state });
     }
     function sendToHost(payload) {
-      if (net.role === "HOST") { handleGuestMessage(payload); return; }
+      if (net.mode === "LOCAL" || net.role === "HOST") { handleGuestMessage(payload); return; }
       if (conn && conn.open) conn.send(payload);
     }
 
     function createHostRoom() {
       if (peer) { try { peer.destroy(); } catch {} }
-      net.role = "HOST"; net.roomCode = genRoomCode(); net.status = "Oda açılıyor...";
-      state.teams[0].name = (localForm.name || "Ev Sahibi SK").trim();
+      net.mode = "ONLINE"; net.role = "HOST"; net.roomCode = genRoomCode(); net.status = "Oda açılıyor...";
+      state.teams[0].name = (localForm.name || "Galata SK").trim();
       state.teams[0].colorId = localForm.colorId;
       render();
       peer = new Peer("PENALTI-" + net.roomCode);
@@ -205,24 +389,20 @@
 
     function joinGuestRoom() {
       if (peer) { try { peer.destroy(); } catch {} }
-      net.role = "GUEST"; net.status = "Odaya bağlanılıyor..."; render();
+      net.mode = "ONLINE"; net.role = "GUEST"; net.status = "Odaya bağlanılıyor..."; render();
       peer = new Peer();
       peer.on("open", () => {
         conn = peer.connect("PENALTI-" + net.roomCode, { reliable: true });
         conn.on("open", () => {
           net.connected = true;
           net.status = "Bağlandı! Ev sahibinin başlatması bekleniyor...";
-          conn.send({ type: "GUEST_HELLO", name: (localForm.name || "Deplasman SK").trim(), colorId: localForm.colorId });
+          conn.send({ type: "GUEST_HELLO", name: (localForm.name || "Kartal SK").trim(), colorId: localForm.colorId });
           render();
         });
         conn.on("data", msg => {
           if (msg.type === "TICK") {
-            state.timeLeft = msg.timeLeft;
-            state.highestBid = msg.highestBid;
-            state.highestTeam = msg.highestTeam;
-            state.auctionLog = msg.auctionLog;
-            render();
-            return;
+            state.timeLeft = msg.timeLeft; state.highestBid = msg.highestBid; state.highestTeam = msg.highestTeam; state.auctionLog = msg.auctionLog;
+            render(); return;
           }
           if (msg.type === "SYNC") {
             const prevFxSeq = state.fxSeq, prevScreen = state.screen, prevPhase = state.pen.phase;
@@ -243,13 +423,12 @@
     }
 
     function handleGuestMessage(msg) {
-      if (net.role !== "HOST") return;
+      if (net.mode === "ONLINE" && net.role !== "HOST") return;
       if (msg.type === "GUEST_HELLO") {
-        state.teams[1].name = (msg.name || "Deplasman SK").trim();
+        state.teams[1].name = (msg.name || "Kartal SK").trim();
         state.teams[1].colorId = msg.colorId || "bjk";
         net.status = `${state.teams[1].name} odaya katıldı!`;
-        syncToGuest(); render();
-        return;
+        syncToGuest(); render(); return;
       }
       const teamIdx = Number(msg.teamIdx);
       if (msg.type === "BID") hostPlaceBid(teamIdx);
@@ -265,28 +444,27 @@
         else { syncToGuest(); render(); }
       } else if (msg.type === "PEN_PICK") hostChoosePenaltyDir(teamIdx, msg.dir);
       else if (msg.type === "PEN_NEXT") hostNextPenalty();
+      else if (msg.type === "PEN_FORCE_SUDDEN") hostForceSuddenDeath();
+      else if (msg.type === "PEN_TO_DONE") { state.screen = "DONE"; state.doneStep = "WINNER"; syncToGuest(); render(); }
     }
 
     function buildBlindPool() {
-      const gks = shuffle([{ id: "gk1", role: "GK", name: "Kaleci #A", rating: 88 }, { id: "gk2", role: "GK", name: "Kaleci #B", rating: 64 }]);
-      const shooters = shuffle([
-        { id: "s1", role: "FW", name: "Oyuncu #01", rating: 92 }, { id: "s2", role: "FW", name: "Oyuncu #02", rating: 87 },
-        { id: "s3", role: "FW", name: "Oyuncu #03", rating: 83 }, { id: "s4", role: "FW", name: "Oyuncu #04", rating: 79 },
-        { id: "s5", role: "FW", name: "Oyuncu #05", rating: 75 }, { id: "s6", role: "FW", name: "Oyuncu #06", rating: 72 },
-        { id: "s7", role: "FW", name: "Oyuncu #07", rating: 68 }, { id: "s8", role: "FW", name: "Oyuncu #08", rating: 65 },
-        { id: "s9", role: "FW", name: "Oyuncu #09", rating: 61 }, { id: "s10", role: "FW", name: "Oyuncu #10", rating: 57 }
-      ]);
+      const gks = shuffle(PLAYER_POOL.gk).slice(0, 2);
+      const shooters = shuffle(PLAYER_POOL.fw).slice(0, 10);
       return shuffle([...gks, ...shooters]).map((p, i) => ({ ...p, marketCode: `KÖR-${String(i + 1).padStart(2, "0")}`, stats: makeStats() }));
     }
 
     function hostStartAuction() {
-      if (net.role !== "HOST" || !net.connected) return;
-      clearInterval(auctionTimer);
-      clearTimeout(lotResolveTimer);
-      state.teams[0].name = (localForm.name || "Ev Sahibi SK").trim();
+      if (net.mode === "ONLINE" && (net.role !== "HOST" || !net.connected)) return;
+      clearInterval(auctionTimer); clearTimeout(lotResolveTimer);
+      state.doneStep = "WINNER";
+      state.teams[0].name = (localForm.name || "Galata SK").trim();
       state.teams[0].colorId = localForm.colorId;
+      state.teams[1].name = (localForm.awayName || "Kartal SK").trim();
+      state.teams[1].colorId = localForm.awayColorId;
       state.teams.forEach(t => { t.budget = 20; t.gk = null; t.shooters = []; t.ready = false; });
       state.pool = buildBlindPool(); state.auctionIdx = 0; state.screen = "AUCTION";
+      net.localActiveTeam = 0;
       hostSetupLot();
     }
 
@@ -296,51 +474,63 @@
       const tStart = performance.now();
       auctionTimer = setInterval(() => {
         state.timeLeft = Math.max(0, +(AUCTION_SECONDS - (performance.now() - tStart) / 1000).toFixed(1));
-        syncToGuest({ tickOnly: true });
-        render();
-        if (state.timeLeft <= 0) {
-          clearInterval(auctionTimer);
-          hostResolveLot();
-        }
+        syncToGuest({ tickOnly: true }); render();
+        if (state.timeLeft <= 0) { clearInterval(auctionTimer); hostResolveLot(); }
       }, 150);
     }
 
+    function autoTransferRemainingPool() {
+      const [t0, t1] = state.teams;
+      const t0Done = t0.budget <= 0 || teamFull(t0), t1Done = t1.budget <= 0 || teamFull(t1);
+      if (!t0Done && !t1Done) return false;
+      const receiver = t0Done && !t1Done ? t1 : (t1Done && !t0Done ? t0 : null);
+      if (!receiver) return false;
+      let transferredCount = 0;
+      for (let i = state.auctionIdx; i < state.pool.length; i++) {
+        const lot = state.pool[i];
+        if (lot.role === "GK" && !receiver.gk) { receiver.gk = { ...lot, paid: 0, stats: makeStats() }; transferredCount++; }
+        else if (lot.role === "FW" && receiver.shooters.length < 5) { receiver.shooters.push({ ...lot, paid: 0, stats: makeStats() }); transferredCount++; }
+      }
+      state.auctionIdx = state.pool.length;
+      if (transferredCount > 0) state.auctionLog = `Bütçesi biten takım çekildi! Kalan ${transferredCount} oyuncu doğrudan ${receiver.name} kadrosuna geçti.`;
+      return true;
+    }
+
     function hostSetupLot() {
-      clearInterval(auctionTimer);
-      clearTimeout(lotResolveTimer);
+      clearInterval(auctionTimer); clearTimeout(lotResolveTimer);
+      if (autoTransferRemainingPool()) { fillRemainingSlots(); state.screen = "LINEUP"; syncToGuest(); render(); return; }
       if (state.auctionIdx >= state.pool.length || (teamFull(state.teams[0]) && teamFull(state.teams[1]))) {
         fillRemainingSlots(); state.screen = "LINEUP"; syncToGuest(); render(); return;
       }
       const lot = state.pool[state.auctionIdx];
       const can0 = teamNeeds(state.teams[0], lot.role) && state.teams[0].budget >= 1;
       const can1 = teamNeeds(state.teams[1], lot.role) && state.teams[1].budget >= 1;
-      if (!can0 && !can1) {
-        state.auctionLog = `${lot.marketCode} pas geçildi.`;
-        state.auctionIdx++;
-        return hostSetupLot();
-      }
+      if (!can0 && !can1) { state.auctionLog = `${lot.marketCode} pas geçildi.`; state.auctionIdx++; return hostSetupLot(); }
       state.highestBid = 0; state.highestTeam = null;
-      state.auctionLog = `${lot.marketCode} (${lot.role === "GK" ? "Kaleci" : "Şutçu"}) • REY ${lot.rating} piyasada!`;
+      state.auctionLog = `${lot.name} / ${lot.rating} piyasada!`;
       syncToGuest(); render(); hostRunCountdown();
     }
 
     function hostPlaceBid(teamIdx) {
       if (state.screen !== "AUCTION") return;
-      const idx = Number(teamIdx);
-      const team = state.teams[idx], lot = state.pool[state.auctionIdx];
+      const idx = Number(teamIdx), team = state.teams[idx], lot = state.pool[state.auctionIdx];
       if (!team || !lot) return;
+
+      if (net.mode === "LOCAL" && net.localActiveTeam !== idx) {
+        state.auctionLog = `Sıra sende değil! Teklif sırası ${state.teams[net.localActiveTeam].name}'de.`;
+        render(); return;
+      }
+
       const nextBid = state.highestBid === 0 ? 1 : state.highestBid + 1;
-      if (!teamNeeds(team, lot.role)) {
-        state.auctionLog = `${team.name} için ${lot.role === "GK" ? "kaleci" : "şutçu"} kadrosu dolu.`;
-        syncToGuest(); render(); return;
-      }
-      if (team.budget < nextBid) {
-        state.auctionLog = `${team.name} bütçesi yetersiz (${team.budget}💰 < ${nextBid}).`;
-        syncToGuest(); render(); return;
-      }
+      if (!teamNeeds(team, lot.role)) { state.auctionLog = `${team.name} için ${lot.role === "GK" ? "kaleci" : "şutçu"} kadrosu dolu.`; syncToGuest(); render(); return; }
+      if (team.budget < nextBid) { state.auctionLog = `${team.name} bütçesi yetersiz (${team.budget}💰 < ${nextBid}).`; syncToGuest(); render(); return; }
+
       state.highestBid = nextBid;
       state.highestTeam = idx;
-      state.auctionLog = `${team.name} ${nextBid} papel teklif verdi! (3s yenilendi)`;
+      state.auctionLog = `${team.name} ${nextBid} papel teklif verdi! (Sıra değişti)`;
+
+      if (net.mode === "LOCAL") net.localActiveTeam = 1 - idx;
+
       syncToGuest(); render(); hostRunCountdown();
     }
 
@@ -351,21 +541,27 @@
         buyer.budget -= state.highestBid;
         if (lot.role === "GK") buyer.gk = { ...lot, paid: state.highestBid, stats: makeStats() };
         else buyer.shooters.push({ ...lot, paid: state.highestBid, stats: makeStats() });
-        state.auctionLog = `${buyer.name}, ${lot.marketCode} (REY ${lot.rating}) oyuncusunu ${state.highestBid} papelle aldı!`;
-      } else if (lot) {
-        state.auctionLog = `${lot.marketCode} (REY ${lot.rating}) satılmadı.`;
-      }
+        state.auctionLog = `${buyer.name}, ${lot.name} / ${lot.rating} oyuncusunu ${state.highestBid} papelle aldı!`;
+      } else if (lot) state.auctionLog = `${lot.name} / ${lot.rating} satılmadı.`;
       state.auctionIdx++;
+
+      if (net.mode === "LOCAL") net.localActiveTeam = 0;
+
+      if (autoTransferRemainingPool()) {
+        fillRemainingSlots(); syncToGuest(); render();
+        lotResolveTimer = setTimeout(() => { state.screen = "LINEUP"; syncToGuest(); render(); }, 1100);
+        return;
+      }
       syncToGuest(); render();
       lotResolveTimer = setTimeout(hostSetupLot, 950);
     }
 
     function fillRemainingSlots() {
       state.teams.forEach((t, idx) => {
-        if (!t.gk) t.gk = { id: `auto-gk-${idx}`, role: "GK", name: "Altyapı Kalecisi", rating: 55, paid: 0, stats: makeStats() };
+        if (!t.gk) t.gk = { id: `auto-gk-${idx}`, role: "GK", name: "Altyapı GK", league: "Altyapı", rating: 72, gkSave: 72, shotPower: 48, paid: 0, stats: makeStats() };
         while (t.shooters.length < 5) {
           const n = t.shooters.length + 1;
-          t.shooters.push({ id: `auto-s-${idx}-${n}`, role: "FW", name: `Altyapı #${n}`, rating: 56, paid: 0, stats: makeStats() });
+          t.shooters.push({ id: `auto-s-${idx}-${n}`, role: "FW", name: `Altyapı #${n}`, league: "Altyapı", rating: 74, gkSave: 40, shotPower: 74, paid: 0, stats: makeStats() });
         }
       });
     }
@@ -379,24 +575,118 @@
       syncToGuest(); render();
     }
 
+    function syncPenaltyActors() {
+      const p = state.pen, isT1 = p.round % 2 === 0;
+      const shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
+      const shooter = state.teams[shooterTeamIdx].shooters[Math.floor(p.round / 2) % state.teams[shooterTeamIdx].shooters.length];
+      const keeper = state.teams[keeperTeamIdx].gk;
+      p.shooterName = shooter.name; p.shooterRating = shooter.rating; p.shooterPower = shooter.shotPower || shooter.rating;
+      p.keeperName = keeper.name; p.keeperRating = keeper.rating; p.keeperSave = keeper.gkSave || keeper.rating;
+    }
+
     function hostStartPenalties() {
-      clearInterval(auctionTimer);
-      clearTimeout(lotResolveTimer);
+      clearInterval(auctionTimer); clearTimeout(lotResolveTimer); clearTimeout(fxHideTimer);
+      fxUi.activeType = null; fxUi.activeTeamName = ""; fxUi.particles = [];
       state.teams.forEach(t => { t.gk.stats = makeStats(); t.shooters.forEach(s => { s.stats = makeStats(); }); });
-      state.screen = "PENALTY";
-      state.pen = { round: 0, sudden: false, g1: 0, g2: 0, phase: "SHOOTER", shooterDir: null, keeperDir: null, ballPos: "bottom-5 left-1/2 -translate-x-1/2", keeperPos: "top-6 left-1/2 -translate-x-1/2", log: "", probInfo: "", lastFx: null };
+      state.screen = "PENALTY"; state.doneStep = "WINNER";
+      state.pen = {
+        round: 0, sudden: false, finished: false, winnerIdx: null,
+        g1: 0, g2: 0, marks1: [], marks2: [],
+        phase: "SHOOTER", shooterDir: null, keeperDir: null,
+        ballLeftPct: 50, ballTopPct: 82, ballEndScale: 1, ballShotAnim: false,
+        keeperLeftPct: 50, keeperTopPct: 16, keeperDiveClass: "", postHit: false,
+        crowdMood: "NEUTRAL", crowdText: `${state.teams[0].name} tribünü gergin`,
+        shooterName: "", shooterRating: 82, shooterPower: 82,
+        keeperName: "", keeperRating: 84, keeperSave: 84,
+        log: "", probInfo: "", lastFx: null
+      };
+      syncPenaltyActors();
       PenaltyAudio.startTension(); syncToGuest(); render();
     }
 
-    function computeRatingSaveChance(keeperRating, shooterRating, isAway) {
-      const ratingDiff = keeperRating - shooterRating;
-      const awayPenalty = isAway ? 0.05 : 0;
-      return Math.max(0.05, Math.min(0.95, (ratingDiff + 100) / 100 + awayPenalty));
+    function hostForceSuddenDeath() {
+      if (net.mode === "ONLINE" && net.role !== "HOST") return;
+      const p = state.pen;
+      p.sudden = true;
+      p.finished = false;
+      p.winnerIdx = null;
+      p.g1 = 5; p.g2 = 5;
+      p.marks1 = ["G", "G", "G", "G", "G"];
+      p.marks2 = ["G", "G", "G", "G", "G"];
+      p.round = 10;
+      p.phase = "SHOOTER";
+      p.shooterDir = null; p.keeperDir = null;
+      p.ballLeftPct = 50; p.ballTopPct = 82; p.ballEndScale = 1; p.ballShotAnim = false;
+      p.keeperLeftPct = 50; p.keeperTopPct = 16; p.keeperDiveClass = ""; p.postHit = false;
+      p.log = "5-5 eşitlik! Seri penaltılar başladı.";
+      syncPenaltyActors();
+      PenaltyAudio.startTension(); syncToGuest(); render();
+    }
+
+    function computeSaveChance(keeperSave, shooterPower) {
+      return Math.max(0.18, Math.min(0.84, 0.50 + (keeperSave - shooterPower) * 0.012));
+    }
+    function computeMissChance(shooterRating) {
+      const deficit = Math.max(0, 80 - shooterRating);
+      return Math.max(0.05, Math.min(0.32, 0.08 + deficit * 0.012));
+    }
+    function checkFifaDecided() {
+      const p = state.pen;
+      if (p.sudden) return p.marks1.length === p.marks2.length && p.marks1.length > 5 && p.g1 !== p.g2;
+      const rem1 = 5 - p.marks1.length, rem2 = 5 - p.marks2.length;
+      return p.g1 > p.g2 + rem2 || p.g2 > p.g1 + rem1 || (p.marks1.length === 5 && p.marks2.length === 5 && p.g1 !== p.g2);
+    }
+
+    function resolvePenaltyPhysics(shooterDir, keeperDir, shooterRating, shooterPower, keeperSave) {
+      const goalLeft = 22, goalRight = 78, goalLineTop = 18;
+      const targetMap = { left: 30, center: 50, right: 70 };
+      const keeperPosMap = { left: 31, center: 50, right: 69 };
+
+      const saveChance = computeSaveChance(keeperSave, shooterPower);
+      const missChance = computeMissChance(shooterRating);
+      const sameCorner = shooterDir === keeperDir;
+
+      const postRoll = Math.random();
+      let postHit = false;
+      let aimX = targetMap[shooterDir] + (Math.random() - 0.5) * 3;
+
+      if (postRoll < 0.11) {
+        postHit = true;
+        aimX = shooterDir === "left" ? goalLeft + 0.5 : (shooterDir === "right" ? goalRight - 0.5 : 50);
+      } else if (Math.random() < missChance) {
+        const wideOut = shooterDir === "left" ? 11 + Math.random() * 8 : (shooterDir === "right" ? 81 + Math.random() * 8 : (Math.random() < 0.5 ? 13 : 87));
+        return { outcome: "MISS", postHit: false, ballLeftPct: wideOut, ballTopPct: 12, ballEndScale: 0.75, keeperLeftPct: keeperPosMap[keeperDir], saveChance, missChance };
+      }
+
+      let finalX = aimX;
+      if (postHit) {
+        const deflect = (Math.random() < 0.55 ? -1 : 1) * (12 + Math.random() * 10);
+        finalX = Math.max(10, Math.min(90, aimX + deflect));
+        if (finalX < goalLeft || finalX > goalRight) {
+          return { outcome: "MISS", postHit: true, ballLeftPct: finalX, ballTopPct: finalX < goalLeft ? 21 : 20, ballEndScale: 0.82, keeperLeftPct: keeperPosMap[keeperDir], saveChance, missChance };
+        }
+      }
+
+      const keeperLeft = keeperPosMap[keeperDir];
+      const touchesKeeper = Math.abs(finalX - keeperLeft) <= 10.5;
+      const powerEdge = (shooterPower - keeperSave) * 0.008;
+      const effectiveSave = sameCorner
+        ? Math.max(0.16, Math.min(0.88, saveChance - powerEdge))
+        : Math.max(0.03, Math.min(0.24, 0.09 - powerEdge * 0.5));
+
+      if (touchesKeeper && Math.random() < effectiveSave) {
+        const deflectDir = keeperDir === "left" ? -1 : (keeperDir === "right" ? 1 : (Math.random() < 0.5 ? -1 : 1));
+        const savedX = Math.max(10, Math.min(90, keeperLeft + deflectDir * 12));
+        return { outcome: "SAVE", postHit, ballLeftPct: savedX, ballTopPct: 24, ballEndScale: 0.92, keeperLeftPct: keeperLeft, saveChance: effectiveSave, missChance };
+      }
+
+      return { outcome: "GOAL", postHit, ballLeftPct: Math.max(goalLeft + 3, Math.min(goalRight - 3, finalX)), ballTopPct: goalLineTop - 9, ballEndScale: 0.82, keeperLeftPct: keeperLeft, saveChance: effectiveSave, missChance };
     }
 
     function hostChoosePenaltyDir(teamIdx, dir) {
-      if (state.screen !== "PENALTY") return;
-      const p = state.pen, isT1 = p.round % 2 === 0, shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
+      if (state.screen !== "PENALTY" || state.pen.finished) return;
+      const p = state.pen, isT1 = p.round % 2 === 0;
+      const shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
 
       if (p.phase === "SHOOTER") {
         if (teamIdx !== shooterTeamIdx) return;
@@ -408,165 +698,386 @@
         if (teamIdx !== keeperTeamIdx) return;
         p.keeperDir = dir;
 
-        const isAway = shooterTeamIdx === 1;
         const shooterTeam = state.teams[shooterTeamIdx], keeperTeam = state.teams[keeperTeamIdx];
         const shooter = shooterTeam.shooters[Math.floor(p.round / 2) % shooterTeam.shooters.length];
         const keeper = keeperTeam.gk;
+        syncPenaltyActors();
 
-        const sameCorner = p.shooterDir === p.keeperDir;
-        const saveChance = computeRatingSaveChance(keeper.rating, shooter.rating, isAway);
+        const sim = resolvePenaltyPhysics(p.shooterDir, p.keeperDir, p.shooterRating, p.shooterPower, p.keeperSave);
 
-        let outcome = "GOAL";
-        if (sameCorner) {
-          outcome = Math.random() < saveChance ? "SAVE" : "GOAL";
-        } else {
-          outcome = (isAway && Math.random() < 0.05) ? "MISS" : "GOAL";
-        }
+        p.ballLeftPct = sim.ballLeftPct;
+        p.ballTopPct = sim.ballTopPct;
+        p.ballEndScale = sim.ballEndScale;
+        p.ballShotAnim = true;
+        p.keeperLeftPct = sim.keeperLeftPct;
+        p.keeperDiveClass = p.keeperDir === "left" ? "dive-left" : (p.keeperDir === "right" ? "dive-right" : "-translate-x-1/2");
+        p.postHit = sim.postHit;
 
-        const posMap = { left: "top-5 left-12", center: "top-5 left-1/2 -translate-x-1/2", right: "top-5 right-12" };
-        p.ballPos = posMap[p.shooterDir]; p.keeperPos = posMap[p.keeperDir];
-
-        const diff = keeper.rating - shooter.rating;
+        const diff = p.keeperSave - p.shooterPower;
         const diffText = diff >= 0 ? `+${diff}` : `${diff}`;
-        p.probInfo = sameCorner
-          ? `Doğru köşe • Fark ${diffText} (Kurtarma %${Math.round(saveChance * 100)})`
-          : `Ters köşe • Fark ${diffText}${isAway ? " • Deplasman +5%" : ""}`;
+        p.probInfo = `${sim.postHit ? "Direkten sekme • " : ""}GK-Şut ${diffText} • Kurtarma %${Math.round(sim.saveChance * 100)} • Kaçırma %${Math.round(sim.missChance * 100)}`;
 
         const isClutch = p.sudden || p.round >= 8;
         state.fxSeq++;
 
-        if (outcome === "GOAL") {
-          if (shooterTeamIdx === 0) p.g1++; else p.g2++;
+        if (sim.outcome === "GOAL") {
+          if (shooterTeamIdx === 0) { p.g1++; p.marks1.push("G"); } else { p.g2++; p.marks2.push("G"); }
           shooter.stats.goals++;
           if (isClutch) shooter.stats.clutchGoals++;
           keeper.stats.conceded++;
           const anthemIdx = Math.floor(Math.random() * GOAL_ANTHEMS.length);
           const anthemName = PenaltyAudio.playGoalByIndex(anthemIdx);
-          p.lastFx = { type: "GOAL", anthemIdx };
-          p.log = sameCorner
-            ? `GOOOL! Kaleci uzandı ama çok iyi vuruştu! • 🎵 ${anthemName}`
-            : `GOOOL! Çok iyi vuruştu, köşeyi buldu! • 🎵 ${anthemName}`;
+          p.lastFx = { type: "GOAL", teamName: shooterTeam.name, anthemIdx };
+          p.log = `GOOOL! ${shooter.name} / ${shooter.rating} ağları sarstı! • 🎵 ${anthemName}`;
+          p.crowdMood = shooterTeamIdx === 0 ? "CHEER" : "SAD";
+          p.crowdText = shooterTeamIdx === 0 ? `${state.teams[0].name} tribünü coşuyor! GOOOL!` : `Ev sahibi tribünü sustu (Deplasman golü)`;
         } else {
+          if (shooterTeamIdx === 0) p.marks1.push("M"); else p.marks2.push("M");
           shooter.stats.misses++;
           PenaltyAudio.playMessiNoNo();
-          p.lastFx = { type: "MISS", anthemIdx: 0 };
-          if (outcome === "SAVE") {
+          const fxTeam = sim.outcome === "SAVE" ? keeperTeam.name : shooterTeam.name;
+          p.lastFx = { type: sim.outcome, teamName: fxTeam, anthemIdx: 0 };
+          if (sim.outcome === "SAVE") {
             keeper.stats.saves++;
-            p.log = p.shooterDir === "center"
-              ? `KURTARIŞ! Kaleci çok konsantre, topu kucakladı!`
-              : `KURTARIŞ! Kaleci son anda uzandı ve kurtardı!`;
+            p.log = `${keeperTeam.name} • İYİ KURTARIŞTI! ${keeper.name} / ${keeper.rating}`;
           } else {
-            p.log = `KAÇTI! Dışarı gitti, çerçeveyi bulamadı.`;
+            p.log = `${shooterTeam.name} • AH BE! ${shooter.name} / ${shooter.rating} çerçeveyi bulamadı.`;
           }
+          p.crowdMood = shooterTeamIdx === 1 ? "CHEER" : "SAD";
+          p.crowdText = shooterTeamIdx === 1 ? `Deplasman kaçırdı! Ev sahibi tribünü bayram ediyor!` : `Kendi takımı kaçırdı! Tribünde büyük üzüntü!`;
         }
 
         p.phase = "RESULT";
+        if (checkFifaDecided()) {
+          p.finished = true;
+          p.winnerIdx = p.g1 > p.g2 ? 0 : (p.g2 > p.g1 ? 1 : null);
+        }
         syncToGuest(); render();
       }
     }
 
     function hostNextPenalty() {
-      if (net.role !== "HOST") return;
-      const p = state.pen; p.round++;
-      p.ballPos = "bottom-5 left-1/2 -translate-x-1/2"; p.keeperPos = "top-6 left-1/2 -translate-x-1/2";
-      p.shooterDir = null; p.keeperDir = null;
-      if (p.round >= 10 && p.round % 2 === 0) {
-        if (p.g1 !== p.g2) { PenaltyAudio.stopAll(); state.screen = "DONE"; syncToGuest(); render(); return; }
-        p.sudden = true;
+      if (net.mode === "ONLINE" && net.role !== "HOST") return;
+      clearTimeout(fxHideTimer);
+      fxUi.activeType = null; fxUi.activeTeamName = ""; fxUi.particles = [];
+      if (checkFifaDecided()) {
+        state.pen.finished = true;
+        state.pen.winnerIdx = state.pen.g1 > state.pen.g2 ? 0 : (state.pen.g2 > state.pen.g1 ? 1 : null);
+        syncToGuest(); render(); return;
       }
-      p.phase = "SHOOTER"; PenaltyAudio.startTension(); syncToGuest(); render();
+      const p = state.pen;
+      p.round++;
+      if (p.marks1.length === 5 && p.marks2.length === 5 && p.g1 === p.g2) p.sudden = true;
+      p.ballLeftPct = 50; p.ballTopPct = 82; p.ballEndScale = 1; p.ballShotAnim = false;
+      p.keeperLeftPct = 50; p.keeperTopPct = 16; p.keeperDiveClass = ""; p.postHit = false;
+      p.crowdMood = "NEUTRAL"; p.crowdText = `${state.teams[0].name} tribünü bekliyor`;
+      p.shooterDir = null; p.keeperDir = null; p.phase = "SHOOTER";
+      syncPenaltyActors();
+      PenaltyAudio.startTension(); syncToGuest(); render();
     }
 
-    function evaluatePesRatings() {
+    function evaluateRatings() {
       const list = [];
       state.teams.forEach(team => {
         const color = getPreset(team.colorId).primary, gk = team.gk;
         const gkScore = Math.max(5.0, Math.min(8.0, +(6.0 + gk.stats.saves * 0.75 - gk.stats.conceded * 0.25).toFixed(1)));
-        list.push({ teamName: team.name, teamColor: color, player: gk, pesRating: gkScore, valueScore: +(((gkScore - 4.8) * 10) / Math.max(1, gk.paid)).toFixed(2), summary: `${gk.stats.saves} Kurtarış • ${gk.stats.conceded} Gol Yedi` });
+        list.push({ teamName: team.name, teamColor: color, player: gk, ratingScore: gkScore, valueScore: +(((gkScore - 4.8) * 10) / Math.max(1, gk.paid)).toFixed(2), summary: `${gk.stats.saves} Kurtarış • ${gk.stats.conceded} Gol Yedi` });
         team.shooters.forEach(s => {
           const sc = Math.max(5.0, Math.min(8.0, +(6.0 + s.stats.goals * 0.85 + s.stats.clutchGoals * 0.45 - s.stats.misses * 0.75).toFixed(1)));
-          list.push({ teamName: team.name, teamColor: color, player: s, pesRating: sc, valueScore: +(((sc - 4.8) * 10) / Math.max(1, s.paid)).toFixed(2), summary: `${s.stats.goals} Gol • ${s.stats.misses} Kaçan` });
+          list.push({ teamName: team.name, teamColor: color, player: s, ratingScore: sc, valueScore: +(((sc - 4.8) * 10) / Math.max(1, s.paid)).toFixed(2), summary: `${s.stats.goals} Gol • ${s.stats.misses} Kaçan` });
         });
       });
       return list;
     }
 
-    function pesBadgeClass(r) {
+    function ratingBadgeClass(r) {
       if (r >= 7.5) return "bg-emerald-400 text-slate-950";
       if (r >= 6.5) return "bg-amber-400 text-slate-950";
       if (r >= 6.0) return "bg-sky-400 text-slate-950";
       return "bg-slate-600 text-white";
     }
 
+    /* Seri penaltıya geçildiği an ilk 5 kaybolur; seri atışlar soldan sağa ✓/✕ baloncuk sıralanır */
+    function renderMarks(marks, color, isSudden = false) {
+      if (isSudden || marks.length > 5) {
+        const suddenMarks = marks.slice(5);
+        if (suddenMarks.length === 0) {
+          return `<span class="text-[10px] font-black text-amber-300 tracking-wide">SERİ</span>`;
+        }
+        return suddenMarks.map(m => {
+          if (m === "G") {
+            return `<span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 font-black text-[11px] flex items-center justify-center shadow">✓</span>`;
+          }
+          return `<span class="w-5 h-5 rounded-full bg-rose-500 text-white font-black text-[11px] flex items-center justify-center shadow">✕</span>`;
+        }).join("");
+      }
+
+      return Array.from({ length: 5 }, (_, i) => {
+        const m = marks[i];
+        if (m === "G") return `<span class="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 font-black text-[11px] flex items-center justify-center shadow">✓</span>`;
+        if (m === "M") return `<span class="w-5 h-5 rounded-full bg-rose-500 text-white font-black text-[11px] flex items-center justify-center shadow">✕</span>`;
+        return `<span class="w-5 h-5 rounded-full border border-slate-600 bg-slate-800/80 flex items-center justify-center" style="box-shadow:inset 0 0 0 1px ${color}33"></span>`;
+      }).join("");
+    }
+
+    function renderHomeStand(homeColor, mood, text) {
+      const animClass = mood === "CHEER" ? "fan-cheer" : (mood === "SAD" ? "fan-sad" : "fan-idle");
+      const face = mood === "CHEER" ? "🙌" : (mood === "SAD" ? "😞" : "👀");
+      const skinTones = ["#fde68a", "#fcd34d", "#f59e0b", "#fed7aa", "#e2e8f0"];
+      const hairColors = ["#0f172a", "#451a03", "#78350f", "#1e293b"];
+
+      const blocks = [
+        { jersey: homeColor.primary, trim: homeColor.secondary, seat: homeColor.primary },
+        { jersey: homeColor.secondary, trim: homeColor.primary, seat: homeColor.secondary },
+        { jersey: homeColor.primary, trim: homeColor.secondary, seat: homeColor.primary }
+      ];
+
+      const renderFan = (b, rIdx, sIdx) => {
+        const seed = rIdx * 17 + sIdx * 7;
+        const skin = skinTones[seed % skinTones.length];
+        const hair = hairColors[seed % hairColors.length];
+        const delay = ((rIdx + sIdx) % 6) * 0.06;
+        const hasScarf = mood === "CHEER" && (seed % 3 === 0);
+
+        const armsHtml = mood === "CHEER"
+          ? `<span class="absolute -left-[2px] -top-[3px] w-[2px] h-[6px] rounded-full origin-bottom -rotate-[32deg]" style="background:${b.jersey}"></span>
+             <span class="absolute -right-[2px] -top-[3px] w-[2px] h-[6px] rounded-full origin-bottom rotate-[32deg]" style="background:${b.jersey}"></span>`
+          : mood === "SAD"
+          ? `<span class="absolute -left-[1px] top-[3px] w-[2px] h-[5px] rounded-full rotate-[14deg]" style="background:${b.jersey}"></span>
+             <span class="absolute -right-[1px] top-[3px] w-[2px] h-[5px] rounded-full -rotate-[14deg]" style="background:${b.jersey}"></span>`
+          : `<span class="absolute -left-[1.5px] top-[2px] w-[2px] h-[5px] rounded-full" style="background:${b.jersey}"></span>
+             <span class="absolute -right-[1.5px] top-[2px] w-[2px] h-[5px] rounded-full" style="background:${b.jersey}"></span>`;
+
+        const scarfHtml = hasScarf
+          ? `<div class="scarf-wave absolute -top-[7px] left-1/2 -translate-x-1/2 w-[16px] h-[3px] rounded-sm border border-slate-950/70 shadow" style="background:linear-gradient(90deg, ${homeColor.primary} 50%, ${homeColor.secondary} 50%)"></div>`
+          : "";
+
+        return `
+          <div class="relative flex flex-col items-center justify-end h-[18px] w-[14px]">
+            <div class="absolute bottom-0 w-[13px] h-[11px] rounded-t-[3px] opacity-45 border-t border-white/25" style="background:${b.seat}"></div>
+            <div class="relative flex flex-col items-center ${animClass}" style="animation-delay:${delay}s">
+              ${scarfHtml}
+              <div class="relative w-[6px] h-[6px] rounded-full border border-slate-950/80 z-10 ${mood === "SAD" ? "translate-y-[1.5px]" : ""}" style="background:${skin}">
+                <span class="block w-full h-[2px] rounded-t-full" style="background:${hair}"></span>
+              </div>
+              <div class="relative w-[9px] h-[7px] -mt-[0.5px] rounded-t-[3px] border border-slate-950/80 shadow-sm" style="background:${b.jersey};border-bottom:2px solid ${b.trim}">
+                ${armsHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      const renderBlock = (b, bIdx) => {
+        const rows = [0, 1, 2].map(rIdx => {
+          const rowDepthShade = rIdx === 0 ? "brightness-90" : (rIdx === 1 ? "brightness-95" : "brightness-105");
+          const fans = Array.from({ length: 6 }, (_, sIdx) => renderFan(b, rIdx + bIdx * 3, sIdx)).join("");
+          return `<div class="flex items-end justify-around px-1 py-[1px] border-b border-slate-950/60 bg-slate-900/55 ${rowDepthShade}">${fans}</div>`;
+        }).join("");
+        return `<div class="flex-1 flex flex-col rounded-md overflow-hidden border border-slate-700/70 shadow-inner">${rows}</div>`;
+      };
+
+      const renderStairs = () => `
+        <div class="w-2.5 flex flex-col justify-between py-[1px] bg-slate-700/85 border-x border-slate-900/80 rounded-sm">
+          ${Array.from({ length: 6 }, () => `<span class="h-[2px] w-full bg-slate-400/70"></span>`).join("")}
+        </div>
+      `;
+
+      return `
+        <div class="rounded-2xl p-2 border border-slate-700/90 shadow-lg bg-gradient-to-b from-slate-800/95 via-slate-900/95 to-slate-950">
+          <div class="flex items-center justify-between text-[10px] font-black mb-1.5 px-1">
+            <span class="text-slate-100 truncate">${face} ${esc(text)}</span>
+            <span class="px-1.5 py-0.5 rounded bg-slate-950/80 text-white shrink-0 border border-slate-700">${homeColor.label}</span>
+          </div>
+          <div class="flex items-stretch gap-1 bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+            ${renderStairs()}
+            ${renderBlock(blocks[0], 0)}
+            ${renderStairs()}
+            ${renderBlock(blocks[1], 1)}
+            ${renderStairs()}
+            ${renderBlock(blocks[2], 2)}
+            ${renderStairs()}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConfettiLayer() {
+      return CONFETTI_PIECES.map(c =>
+        `<span class="confetti-piece absolute top-0 rounded-[2px]" style="left:${c.left};width:${c.w}px;height:${c.h}px;background:${c.color};animation-delay:${c.delay};--dx:${c.dx};--dy:${c.dy};--rot:${c.rot}"></span>`
+      ).join("");
+    }
+
+    function renderFinishedOverlay(myTeamIdx) {
+      const p = state.pen;
+      if (!p.finished) return "";
+      const winnerIdx = p.winnerIdx;
+      const winnerTeam = winnerIdx !== null ? state.teams[winnerIdx] : null;
+      const isOnlineSeparateScreen = net.mode === "ONLINE";
+      const iLost = isOnlineSeparateScreen && winnerIdx !== null && winnerIdx !== myTeamIdx;
+
+      if (iLost) {
+        return `
+          <div class="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-slate-950/75 backdrop-blur-[2px]">
+            <div class="px-7 py-5 rounded-3xl border-2 border-rose-500 bg-slate-950/95 text-center shadow-[0_0_40px_rgba(244,63,94,0.65)] space-y-1">
+              <div class="text-4xl">💔</div>
+              <div class="text-3xl font-black tracking-wider text-rose-500">KAYBETTİNİZ</div>
+              <div class="text-xs font-bold text-slate-300">Kazanan: ${esc(winnerTeam ? winnerTeam.name : "Berabere")}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const wColor = winnerTeam ? getPreset(winnerTeam.colorId) : { primary: "#facc15", secondary: "#334155" };
+      return `
+        <div class="pointer-events-none absolute inset-0 z-40 flex items-center justify-center overflow-hidden bg-slate-950/65 backdrop-blur-[1px]">
+          ${renderConfettiLayer()}
+          <div class="trophy-pop relative z-10 px-7 py-5 rounded-3xl border-2 text-center shadow-[0_0_48px_rgba(250,204,21,0.65)] space-y-1.5" style="background:linear-gradient(135deg, ${wColor.primary}33, #0f172a 75%);border-color:${wColor.primary}">
+            <div class="text-6xl drop-shadow-lg">🏆</div>
+            <div class="text-xs font-black tracking-widest uppercase text-amber-300">ŞAMPİYON</div>
+            <div class="text-2xl sm:text-3xl font-black text-white">${winnerTeam ? esc(winnerTeam.name) : "BERABERE"}</div>
+            <div class="text-xs font-bold text-emerald-300">${p.g1} - ${p.g2}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderResultOverlay() {
+      if (state.pen.finished || !fxUi.activeType) return "";
+      const particlesHtml = fxUi.particles.map(pt =>
+        `<span class="fx-particle absolute left-1/2 top-1/2 ${pt.round ? "rounded-full" : "rounded-[2px]"}" style="width:${pt.w}px;height:${pt.h}px;background:${pt.color};--dx:${pt.dx};--dy:${pt.dy};--rot:${pt.rot}"></span>`
+      ).join("");
+      const teamPrefix = fxUi.activeTeamName ? `<div class="text-xs font-black tracking-wider uppercase text-slate-200 mb-0.5">${esc(fxUi.activeTeamName)}</div>` : "";
+
+      if (fxUi.activeType === "GOAL") {
+        return `
+          <div class="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
+            <div class="relative flex items-center justify-center">
+              ${particlesHtml}
+              <div class="fx-goal-banner px-6 py-3 rounded-2xl bg-slate-950/88 border-2 border-teal-300 shadow-[0_0_32px_rgba(45,212,191,0.75)] text-center">
+                ${teamPrefix}
+                <div class="text-3xl sm:text-4xl font-black tracking-wider bg-gradient-to-r from-emerald-300 via-teal-300 to-cyan-200 bg-clip-text text-transparent">GOOOOL!</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (fxUi.activeType === "MISS") {
+        return `
+          <div class="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
+            <div class="relative flex items-center justify-center">
+              ${particlesHtml}
+              <div class="fx-miss-banner px-6 py-3 rounded-2xl bg-slate-950/88 border-2 border-rose-500 shadow-[0_0_28px_rgba(244,63,94,0.75)] text-center">
+                ${teamPrefix}
+                <div class="text-3xl sm:text-4xl font-black tracking-wider text-rose-500">AH BE!</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="pointer-events-none absolute inset-0 z-30 flex items-center justify-center">
+          <div class="fx-save-banner relative overflow-hidden px-5 py-3 rounded-2xl bg-slate-950/88 border-2 border-amber-300 shadow-[0_0_34px_rgba(56,189,248,0.75)] text-center">
+            <div class="fx-shine-sweep absolute inset-y-0 w-16 bg-gradient-to-r from-transparent via-white/80 to-transparent"></div>
+            ${teamPrefix}
+            <div class="relative text-xl sm:text-2xl font-black tracking-wide bg-gradient-to-r from-amber-300 via-yellow-200 to-sky-300 bg-clip-text text-transparent">İYİ KURTARIŞTI!</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function pWinner(t0, t1, pen) {
+      if (pen.g1 > pen.g2) return t0;
+      if (pen.g2 > pen.g1) return t1;
+      return null;
+    }
+
     function render() {
-      const root = document.getElementById("app"), myTeamIdx = net.role === "HOST" ? 0 : 1;
+      triggerResultFxOnce();
+      const root = document.getElementById("app");
+      const myTeamIdx = net.mode === "LOCAL" ? net.localActiveTeam : (net.role === "HOST" ? 0 : 1);
       const [t0, t1] = state.teams, c0 = getPreset(t0.colorId), c1 = getPreset(t1.colorId);
 
       if (state.screen === "LOBBY") {
-        const myPreset = getPreset(localForm.colorId);
+        const myPreset = getPreset(localForm.colorId), awayPreset = getPreset(localForm.awayColorId);
         root.innerHTML = `
           <div class="flex items-center justify-between">
-            <div><h1 class="text-xl sm:text-2xl font-black">KÖR TRANSFER & PENALTI</h1><p class="text-xs text-slate-400">2 Kişilik Online • Reyting farkı %1 • Messi No No No</p></div>
+            <div><h1 class="text-xl sm:text-2xl font-black">KÖR TRANSFER & PENALTI</h1><p class="text-xs text-slate-400">FIFA Kuralları • Deneme & Online</p></div>
             <button onclick="state.muted=PenaltyAudio.toggleMute();render()" class="px-3 py-1.5 rounded-xl bg-slate-800 text-xs font-bold">${state.muted ? "🔇" : "🔊"}</button>
           </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setMode('LOCAL')" class="btn-tap py-2.5 rounded-xl text-xs font-black border ${net.mode === "LOCAL" ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-950 text-slate-300 border-slate-800"}">🧪 YEREL DENEME</button>
+            <button onclick="setMode('ONLINE')" class="btn-tap py-2.5 rounded-xl text-xs font-black border ${net.mode === "ONLINE" ? "bg-cyan-400 text-slate-950 border-cyan-300" : "bg-slate-950 text-slate-300 border-slate-800"}">🌐 ONLİNE ODA</button>
+          </div>
           <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5">
-            <div class="text-[11px] font-bold text-cyan-300">SENİN TAKIMIN (${myTeamIdx === 0 ? "EV SAHİBİ" : "DEPLASMAN • +5% KAÇIRMA"})</div>
+            <div class="text-[11px] font-bold text-cyan-300">${net.mode === "LOCAL" ? "1. TAKIM (EV SAHİBİ)" : `SENİN TAKIMIN (${myTeamIdx === 0 ? "EV SAHİBİ" : "DEPLASMAN"})`}</div>
             <div class="flex items-center gap-2">
               <span class="w-4 h-4 rounded-full" style="background:${myPreset.primary};box-shadow:0 0 0 2px ${myPreset.secondary}"></span>
               <input value="${esc(localForm.name)}" oninput="localForm.name=this.value" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${COLOR_PRESETS.map(p => `<button onclick="localForm.colorId='${p.id}';render()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${localForm.colorId===p.id ? p.badge : "bg-slate-900 text-slate-400 border-slate-800"}">${p.label}</button>`).join("")}
-            </div>
+            <div class="flex flex-wrap gap-1.5">${COLOR_PRESETS.map(p => `<button onclick="localForm.colorId='${p.id}';render()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${localForm.colorId===p.id ? p.badge : "bg-slate-900 text-slate-400 border-slate-800"}">${p.label}</button>`).join("")}</div>
           </div>
-          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-700 space-y-2.5 text-xs">
-            <div class="flex items-center justify-between"><span class="font-bold text-slate-300">DURUM:</span><span class="font-bold ${net.connected ? "text-emerald-400" : "text-amber-300"}">${esc(net.status)}</span></div>
-            ${net.role === "HOST"
-              ? (!net.roomCode
-                  ? `<button onclick="createHostRoom()" class="btn-tap w-full py-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm">ODA KUR & DAVET LİNKİ OLUŞTUR</button>`
-                  : `<div class="space-y-2">
-                      <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
-                        <span class="text-slate-400">Oda Kodu:</span><strong class="text-amber-400 tracking-widest">${net.roomCode}</strong>
-                        <button onclick="copyInviteLink()" class="ml-auto px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 font-bold">${net.copied ? "Kopyalandı ✓" : "Linki Kopyala"}</button>
-                      </div>
-                      <button ${!net.connected ? "disabled" : ""} onclick="hostStartAuction()" class="btn-tap w-full py-3.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">TRANSFERİ BAŞLAT (3s)</button>
-                    </div>`)
-              : `<div class="space-y-2">
-                  <div class="text-slate-400">Oda Kodu: <strong class="text-amber-400">${esc(net.roomCode)}</strong></div>
-                  <button ${net.connected ? "disabled" : ""} onclick="joinGuestRoom()" class="btn-tap w-full py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm">${net.connected ? "BAĞLANDI — EV SAHİBİ BEKLENİYOR" : "ODAYA KATIL"}</button>
-                </div>`}
-          </div>`;
+          ${net.mode === "LOCAL" ? `
+            <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+              <div class="text-[11px] font-bold text-amber-300">2. TAKIM (DEPLASMAN)</div>
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 rounded-full" style="background:${awayPreset.primary};box-shadow:0 0 0 2px ${awayPreset.secondary}"></span>
+                <input value="${esc(localForm.awayName)}" oninput="localForm.awayName=this.value" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm font-bold text-white" />
+              </div>
+              <div class="flex flex-wrap gap-1.5">${COLOR_PRESETS.map(p => `<button onclick="localForm.awayColorId='${p.id}';render()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${localForm.awayColorId===p.id ? p.badge : "bg-slate-900 text-slate-400 border-slate-800"}">${p.label}</button>`).join("")}</div>
+              <button onclick="hostStartAuction()" class="btn-tap w-full py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm">DENEMEYİ BAŞLAT (TRANSFER + PENALTI)</button>
+            </div>
+          ` : `
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-700 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between"><span class="font-bold text-slate-300">DURUM:</span><span class="font-bold ${net.connected ? "text-emerald-400" : "text-amber-300"}">${esc(net.status)}</span></div>
+              ${net.role === "HOST"
+                ? (!net.roomCode
+                    ? `<button onclick="createHostRoom()" class="btn-tap w-full py-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-sm">ODA KUR & DAVET LİNKİ OLUŞTUR</button>`
+                    : `<div class="space-y-2">
+                        <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2">
+                          <span class="text-slate-400">Oda Kodu:</span><strong class="text-amber-400 tracking-widest">${net.roomCode}</strong>
+                          <button onclick="copyInviteLink()" class="ml-auto px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 font-bold">${net.copied ? "Kopyalandı ✓" : "Linki Kopyala"}</button>
+                        </div>
+                        <button ${!net.connected ? "disabled" : ""} onclick="hostStartAuction()" class="btn-tap w-full py-3.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">TRANSFERİ BAŞLAT (3s)</button>
+                      </div>`)
+                : `<div class="space-y-2">
+                    <div class="text-slate-400">Oda Kodu: <strong class="text-amber-400">${esc(net.roomCode)}</strong></div>
+                    <button ${net.connected ? "disabled" : ""} onclick="joinGuestRoom()" class="btn-tap w-full py-3.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-sm">${net.connected ? "BAĞLANDI — EV SAHİBİ BEKLENİYOR" : "ODAYA KATIL"}</button>
+                  </div>`}
+            </div>
+          `}`;
         return;
       }
 
       if (state.screen === "AUCTION") {
         const lot = state.pool[state.auctionIdx], nextBid = state.highestBid === 0 ? 1 : state.highestBid + 1;
         const myTeam = state.teams[myTeamIdx];
-        const reason = !lot
-          ? "Piyasa bitti"
-          : !teamNeeds(myTeam, lot.role)
-            ? (lot.role === "GK" ? "Kaleci kadron dolu" : "5 şutçu kadron dolu")
-            : myTeam.budget < nextBid
-              ? "Bütçe yetersiz"
-              : "";
-        const canBid = !reason;
+        const reason = !lot ? "Piyasa bitti" : !teamNeeds(myTeam, lot.role) ? (lot.role === "GK" ? "Kaleci kadron dolu" : "5 şutçu kadron dolu") : myTeam.budget < nextBid ? "Bütçe yetersiz" : "";
+        const isMyTurn = net.mode !== "LOCAL" || net.localActiveTeam === myTeamIdx;
+
         root.innerHTML = `
           <div class="flex items-center justify-between text-xs font-bold text-slate-300">
             <span>PİYASA ${Math.min(state.auctionIdx + 1, state.pool.length)} / ${state.pool.length}</span>
             <span class="text-amber-400 text-sm">${state.timeLeft.toFixed(1)}s</span>
           </div>
+          ${net.mode === "LOCAL" ? `
+            <div class="p-2 rounded-xl bg-slate-950/80 border border-slate-700/60 text-center text-xs font-bold text-amber-300">
+              👉 TEKLİF SIRASI: <span class="text-emerald-400 font-black uppercase">${esc(state.teams[net.localActiveTeam].name)}</span>
+            </div>
+          ` : ""}
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400 transition-all duration-100" style="width:${(state.timeLeft/AUCTION_SECONDS)*100}%"></div></div>
-          <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-700 text-center space-y-1">
-            <div class="text-xs text-cyan-300 font-bold">${lot ? `${lot.marketCode} • ${lot.role==="GK" ? "KALECİ" : "ŞUTÇU"}` : "BİTTİ"}</div>
-            <div class="text-3xl font-black text-amber-400">${lot ? `REY ${lot.rating}` : "KADROLAR HAZIR"}</div>
+          <div class="p-5 rounded-2xl bg-slate-950/90 border border-slate-700 text-center space-y-1.5">
+            <div class="text-[11px] text-cyan-300 font-bold">${lot ? `${lot.marketCode} • ${lot.league} • ${lot.role==="GK" ? "KALECİ" : "ŞUTÇU"}` : "BİTTİ"}</div>
+            <div class="text-3xl font-black text-amber-400">${lot ? `${esc(lot.name)} / ${lot.rating}` : "KADROLAR HAZIR"}</div>
             <div class="text-xs text-amber-300">${state.highestTeam !== null ? `En yüksek: ${esc(state.teams[state.highestTeam].name)} (${state.highestBid} papel)` : "Henüz teklif yok"}</div>
           </div>
           <div class="text-center text-xs text-slate-300 min-h-[18px]">${esc(state.auctionLog)}</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            ${[t0, t1].map((t, idx) => `<div class="p-2.5 rounded-xl bg-slate-950/80 border ${idx===myTeamIdx ? "border-amber-400/50" : "border-slate-800"}"><div class="flex justify-between font-bold"><span class="truncate">${esc(t.name)}</span><span class="text-emerald-400">${t.budget}💰</span></div><div class="text-[11px] text-slate-400">GK: ${t.gk ? t.gk.rating : "-"} • Şutçu: ${t.shooters.length}/5</div></div>`).join("")}
-          </div>
-          <button ${!canBid ? "disabled" : ""} onclick="sendToHost({ type: 'BID', teamIdx: ${myTeamIdx} })" class="btn-tap w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-base">TEKLİF VER (${nextBid} PAPEL)</button>
-          ${reason ? `<div class="text-center text-[11px] text-rose-300 font-semibold">${esc(reason)}</div>` : ""}`;
+          <div class="grid grid-cols-2 gap-2 text-xs">${[t0, t1].map((t, idx) => `<div class="p-2.5 rounded-xl bg-slate-950/80 border ${idx===myTeamIdx ? "border-amber-400/50" : "border-slate-800"}"><div class="flex justify-between font-bold"><span class="truncate">${esc(t.name)}</span><span class="text-emerald-400">${t.budget}💰</span></div><div class="text-[11px] text-slate-400">GK: ${t.gk ? t.gk.rating : "-"} • Şutçu: ${t.shooters.length}/5</div></div>`).join("")}</div>
+          <button ${reason || !isMyTurn ? "disabled" : ""} onclick="sendToHost({ type: 'BID', teamIdx: ${myTeamIdx} })" class="btn-tap w-full py-4 rounded-2xl bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-base">
+            ${reason ? esc(reason) : (!isMyTurn ? "RAKİBİN TEKLİF VERMESİ BEKLENİYOR" : `${esc(myTeam.name)} • TEKLİF VER (${nextBid} PAPEL)`)}
+          </button>`;
         return;
       }
 
@@ -574,106 +1085,126 @@
         const myTeam = state.teams[myTeamIdx], oppTeam = state.teams[1 - myTeamIdx];
         root.innerHTML = `
           <div class="flex items-center justify-between">
-            <div><h2 class="text-xl font-black">ŞUTÖR SIRANI SEÇ</h2><p class="text-xs text-slate-400">Rakip senin sıranı görmez • 5. sıra kritik şut!</p></div>
-            <button onclick="sendToHost({ type: 'LINEUP_SORT', teamIdx: ${myTeamIdx} })" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-800 text-cyan-300 font-bold">REY Sırala</button>
+            <div><h2 class="text-xl font-black">ŞUTÖR SIRANI SEÇ</h2><p class="text-xs text-slate-400">${net.mode === "LOCAL" ? "Deneme: İki takımın sırasını kontrol edebilirsin" : "Rakip senin sıranı görmez"}</p></div>
+            <button onclick="sendToHost({ type: 'LINEUP_SORT', teamIdx: ${myTeamIdx} })" class="text-xs px-2.5 py-1.5 rounded-xl bg-slate-800 text-cyan-300 font-bold">Gen Sırala</button>
           </div>
+          ${net.mode === "LOCAL" ? `<div class="grid grid-cols-2 gap-1.5"><button onclick="net.localActiveTeam=0;render()" class="py-1.5 rounded-lg text-[11px] font-black border ${net.localActiveTeam===0 ? "bg-amber-400 text-slate-950 border-amber-300" : "bg-slate-950 text-slate-400 border-slate-800"}">${esc(t0.name)} ${t0.ready ? "✓" : ""}</button><button onclick="net.localActiveTeam=1;render()" class="py-1.5 rounded-lg text-[11px] font-black border ${net.localActiveTeam===1 ? "bg-cyan-400 text-slate-950 border-cyan-300" : "bg-slate-950 text-slate-400 border-slate-800"}">${esc(t1.name)} ${t1.ready ? "✓" : ""}</button></div>` : ""}
           <div class="p-3 rounded-2xl bg-slate-950/85 border border-slate-800 space-y-2">
-            <div class="text-xs text-emerald-300 font-bold">🧤 Kalecin: ${esc(myTeam.gk.name)} (REY ${myTeam.gk.rating})</div>
-            <div class="space-y-1.5">
-              ${myTeam.shooters.map((s, sIdx) => `
-                <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-                  <span class="truncate"><strong class="text-amber-400">${sIdx+1}.</strong> ${esc(s.name)} <span class="text-slate-400">(REY ${s.rating} • ${s.paid}💰)</span></span>
-                  <div class="flex gap-1.5">
-                    <button ${sIdx===0 || myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_MOVE', teamIdx: ${myTeamIdx}, idx: ${sIdx}, dir: -1 })" class="px-2 py-1 rounded bg-slate-800 font-bold">↑</button>
-                    <button ${sIdx===myTeam.shooters.length-1 || myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_MOVE', teamIdx: ${myTeamIdx}, idx: ${sIdx}, dir: 1 })" class="px-2 py-1 rounded bg-slate-800 font-bold">↓</button>
-                  </div>
-                </div>`).join("")}
-            </div>
+            <div class="text-xs text-emerald-300 font-bold">🧤 ${esc(myTeam.name)} Kalecisi: ${esc(myTeam.gk.name)} / ${myTeam.gk.rating}</div>
+            <div class="space-y-1.5">${myTeam.shooters.map((s, sIdx) => `<div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs"><span class="truncate"><strong class="text-amber-400">${sIdx+1}.</strong> ${esc(s.name)} / ${s.rating} <span class="text-slate-400">(ŞUT ${s.shotPower || s.rating} • ${s.paid}💰)</span></span><div class="flex gap-1.5"><button ${sIdx===0 || myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_MOVE', teamIdx: ${myTeamIdx}, idx: ${sIdx}, dir: -1 })" class="px-2 py-1 rounded bg-slate-800 font-bold">↑</button><button ${sIdx===myTeam.shooters.length-1 || myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_MOVE', teamIdx: ${myTeamIdx}, idx: ${sIdx}, dir: 1 })" class="px-2 py-1 rounded bg-slate-800 font-bold">↓</button></div></div>`).join("")}</div>
           </div>
           <div class="text-center text-xs text-slate-400">${esc(oppTeam.name)}: ${oppTeam.ready ? "<span class='text-emerald-400 font-bold'>Hazır ✓</span>" : "Sırasını ayarlıyor..."}</div>
-          <button ${myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_READY', teamIdx: ${myTeamIdx} })" class="btn-tap w-full py-3.5 rounded-2xl bg-emerald-400 text-slate-950 font-black">${myTeam.ready ? "RAKİP BEKLENİYOR..." : "SIRAM HAZIR ⚽"}</button>`;
+          <button ${myTeam.ready ? "disabled" : ""} onclick="sendToHost({ type: 'LINEUP_READY', teamIdx: ${myTeamIdx} })" class="btn-tap w-full py-3.5 rounded-2xl bg-emerald-400 text-slate-950 font-black">${myTeam.ready ? "HAZIR ✓" : `${esc(myTeam.name)} SIRASI HAZIR ⚽`}</button>`;
         return;
       }
 
       if (state.screen === "PENALTY") {
-        const p = state.pen, isT1 = p.round % 2 === 0, shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
+        const p = state.pen, isT1 = p.round % 2 === 0;
+        const shooterTeamIdx = isT1 ? 0 : 1, keeperTeamIdx = isT1 ? 1 : 0;
         const shooterTeam = state.teams[shooterTeamIdx], keeperTeam = state.teams[keeperTeamIdx];
-        const shooterIdx = Math.floor(p.round / 2) % shooterTeam.shooters.length, shooter = shooterTeam.shooters[shooterIdx];
-        const isMyTurn = (p.phase === "SHOOTER" && myTeamIdx === shooterTeamIdx) || (p.phase === "KEEPER" && myTeamIdx === keeperTeamIdx);
-        const turnTitle = p.phase === "SHOOTER"
-          ? `${shooterTeam.name} • #${shooterIdx + 1} ${shooter.name} (REY ${shooter.rating})${shooterTeamIdx === 1 ? " [DEP +5%]" : ""}`
-          : `${keeperTeam.name} Kalecisi (REY ${keeperTeam.gk.rating})`;
+        const activePickerTeamIdx = p.phase === "SHOOTER" ? shooterTeamIdx : keeperTeamIdx;
+        const myTurn = net.mode === "LOCAL" ? true : (myTeamIdx === activePickerTeamIdx);
 
         root.innerHTML = `
-          <div class="flex items-center justify-between text-xs font-bold text-slate-300">
-            <span>PENALTI ${p.round+1} ${p.sudden ? "• SERİ" : "/ 10"}</span>
-            <button onclick="state.muted=PenaltyAudio.toggleMute();render()" class="px-2.5 py-1 rounded-lg bg-slate-800">${state.muted ? "🔇" : "🔊"}</button>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-2xl px-3 py-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 text-xs font-black"><span class="w-2.5 h-2.5 rounded-full" style="background:${c0.primary}"></span><span class="truncate max-w-[110px]">${esc(t0.name)}</span></div>
+                <div class="flex items-center gap-1 flex-wrap">${renderMarks(p.marks1, c0.primary, p.sudden)}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-[10px] font-bold text-amber-300">${p.finished ? "MAÇ BİTTİ" : (p.sudden ? "SERİ PENALTI" : `TUR ${Math.min(5, Math.floor(p.round / 2) + 1)}/5`)}</div>
+                <div class="text-xl font-black">${p.g1} - ${p.g2}</div>
+                ${(!p.finished && !p.sudden && (net.mode === "LOCAL" || net.role === "HOST")) ? `<button onclick="sendToHost({ type: 'PEN_FORCE_SUDDEN' })" class="mt-0.5 text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-bold hover:bg-slate-700">Seri Penaltıya Geç</button>` : ""}
+              </div>
+              <div class="space-y-1 items-end flex flex-col">
+                <div class="flex items-center gap-1.5 text-xs font-black"><span class="truncate max-w-[110px]">${esc(t1.name)}</span><span class="w-2.5 h-2.5 rounded-full" style="background:${c1.primary}"></span></div>
+                <div class="flex items-center gap-1 flex-wrap justify-end">${renderMarks(p.marks2, c1.primary, p.sudden)}</div>
+              </div>
+            </div>
+            ${renderHomeStand(c0, p.crowdMood, p.crowdText)}
           </div>
-          <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-2xl px-4 py-2.5 font-black">
-            <span style="color:${c0.primary}">${esc(t0.name)}</span>
-            <span class="text-xl text-amber-400">${p.g1} - ${p.g2}</span>
-            <span style="color:${c1.primary}">${esc(t1.name)}</span>
+
+          <div class="pitch relative h-64 rounded-2xl overflow-hidden">
+            ${renderResultOverlay()}
+            ${renderFinishedOverlay(myTeamIdx)}
+            <div class="goal-net absolute top-0 left-[22%] w-[56%] h-[22%] border-b-4 border-x-4 border-white rounded-b-md"></div>
+            <div class="absolute top-[18%] left-[22%] -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border border-slate-900 ${p.postHit ? "ring-2 ring-amber-300" : ""}"></div>
+            <div class="absolute top-[18%] left-[78%] -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-white border border-slate-900 ${p.postHit ? "ring-2 ring-amber-300" : ""}"></div>
+            <div class="absolute top-[60%] left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-white/80"></div>
+
+            <div class="absolute ${p.keeperDiveClass} transition-all duration-300 z-10 flex flex-col items-center" style="left:${p.keeperLeftPct}%;top:${p.keeperTopPct}%;${p.keeperDiveClass ? "" : "transform:translate(-50%,0)"}">
+              <span class="text-4xl drop-shadow-md">🧤</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-950/85 text-[9px] font-black text-emerald-300 whitespace-nowrap">${esc(p.keeperName)} ${p.keeperRating}</span>
+            </div>
+
+            <div class="absolute transition-all duration-500 ease-out z-20 flex flex-col items-center" style="left:${p.ballLeftPct}%;top:${p.ballTopPct}%;transform:translate(-50%,-50%);--ball-end-scale:${p.ballEndScale}">
+              <div class="${p.ballShotAnim ? "ball-depth-shot" : ""} text-3xl drop-shadow-lg">⚽</div>
+            </div>
+
+            <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/85 border border-amber-400/40 text-[10px] font-black text-amber-300 whitespace-nowrap z-20">
+              ${esc(shooterTeam.name)} • ${esc(p.shooterName)} ${p.shooterRating}
+            </div>
           </div>
-          <div class="pitch rounded-2xl h-52 relative overflow-hidden">
-            <div class="absolute top-0 inset-x-10 h-11 border-b-4 border-x-4 border-white/90 bg-white/10"></div>
-            <div class="absolute ${p.keeperPos} text-3xl transition-all duration-300">🧤</div>
-            <div class="absolute ${p.ballPos} text-2xl transition-all duration-300">⚽</div>
-          </div>
+
           <div class="text-center space-y-0.5">
-            <div class="text-sm font-bold text-cyan-300">${p.phase === "RESULT" ? esc(p.log) : (isMyTurn ? `SENİN SIRAN (${p.phase === "SHOOTER" ? "ŞUTÖR" : "KALECİ"}): ${esc(turnTitle)}` : `RAKİP SEÇİM YAPIYOR... (${esc(turnTitle)})`)}</div>
+            <div class="text-xs font-black text-cyan-300">
+              ${p.finished ? `Maç sona erdi! ${esc(p.winnerIdx !== null ? state.teams[p.winnerIdx].name : "Berabere")}` : (p.phase === "SHOOTER" ? `${esc(shooterTeam.name)} şut yönünü seçiyor...` : p.phase === "KEEPER" ? `${esc(keeperTeam.name)} kaleci yönünü seçiyor...` : esc(p.log))}
+            </div>
             ${p.probInfo ? `<div class="text-[11px] text-slate-400">${esc(p.probInfo)}</div>` : ""}
           </div>
-          ${p.phase === "RESULT"
-            ? (net.role === "HOST"
-                ? `<button onclick="hostNextPenalty()" class="btn-tap w-full py-3.5 rounded-2xl bg-emerald-400 text-slate-950 font-black">SONRAKİ PENALTI</button>`
-                : `<div class="text-center text-xs text-amber-300 font-bold py-2">Ev sahibi sonraki penaltıyı başlatıyor...</div>`)
-            : (isMyTurn
-                ? `<div class="grid grid-cols-3 gap-2">${DIRS.map(d => `<button onclick="sendToHost({ type: 'PEN_PICK', teamIdx: ${myTeamIdx}, dir: '${d}' })" class="btn-tap py-4 rounded-xl bg-slate-800 border border-slate-600 font-black text-xs">${LABELS[d]}</button>`).join("")}</div>`
-                : `<div class="p-3.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-center text-xs text-slate-400 font-bold">🔒 Rakibin kararı gizli — hamle bekleniyor...</div>`)
-          }`;
+
+          ${p.finished
+            ? ((net.mode === "LOCAL" || net.role === "HOST")
+                ? `<button onclick="PenaltyAudio.stopAll();sendToHost({ type: 'PEN_TO_DONE' })" class="btn-tap w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black">MAÇ SONU ÖZETİ / REYTİNGLER →</button>`
+                : `<div class="text-center text-xs text-slate-400 py-2">Ev sahibinin özet ekranına geçmesi bekleniyor...</div>`)
+            : (p.phase !== "RESULT"
+                ? `<div class="grid grid-cols-3 gap-2">${DIRS.map(d => `<button ${!myTurn ? "disabled" : ""} onclick="sendToHost({ type: 'PEN_PICK', teamIdx: ${activePickerTeamIdx}, dir: '${d}' })" class="btn-tap py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-xs">${LABELS[d]}</button>`).join("")}</div>`
+                : ((net.mode === "LOCAL" || net.role === "HOST")
+                    ? `<button onclick="sendToHost({ type: 'PEN_NEXT' })" class="btn-tap w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black">SIRADAKİ PENALTI →</button>`
+                    : `<div class="text-center text-xs text-slate-400 py-2">Ev sahibinin sonraki penaltıyı başlatması bekleniyor...</div>`))}
+        `;
         return;
       }
 
-      const winner = state.pen.g1 > state.pen.g2 ? t0 : t1, evaluated = evaluatePesRatings();
-      const mvp = [...evaluated].sort((a,b) => b.pesRating - a.pesRating || b.valueScore - a.valueScore)[0];
-      const byValue = [...evaluated].sort((a,b) => b.valueScore - a.valueScore || b.pesRating - a.pesRating);
-      const bargain = byValue[0];
+      if (state.screen === "DONE") {
+        const winner = pWinner(t0, t1, state.pen);
+        const winnerColor = winner ? getPreset(winner.colorId) : { primary: "#f59e0b", secondary: "#334155" };
+        const ratings = evaluateRatings();
+        const mvp = [...ratings].sort((a, b) => b.ratingScore - a.ratingScore)[0];
+        const bargain = [...ratings].sort((a, b) => b.valueScore - a.valueScore)[0];
 
-      root.innerHTML = `
-        <div class="text-center space-y-1">
-          <div class="text-4xl">🏆</div>
-          <h2 class="text-2xl font-black text-amber-400">${esc(winner.name)} KAZANDI!</h2>
-          <div class="text-base font-bold">${esc(t0.name)} ${state.pen.g1} - ${state.pen.g2} ${esc(t1.name)}</div>
-        </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-400/40">
-            <div class="text-[10px] font-black text-emerald-300">💎 F/P YILDIZI</div>
-            <div class="font-black text-sm truncate">${esc(bargain.player.name)}</div>
-            <div class="text-slate-300">${bargain.player.paid}💰 → PES ${bargain.pesRating.toFixed(1)}</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-400/40">
-            <div class="text-[10px] font-black text-amber-300">⭐ MAÇIN ADAMI</div>
-            <div class="font-black text-sm truncate">${esc(mvp.player.name)}</div>
-            <div class="text-slate-300">${mvp.summary} → PES ${mvp.pesRating.toFixed(1)}</div>
-          </div>
-        </div>
-        <div class="space-y-1.5 max-h-60 overflow-y-auto">
-          ${byValue.map((item, i) => `
-            <div class="flex items-center justify-between bg-slate-950/90 border border-slate-800 rounded-xl px-3 py-2 text-xs">
-              <div class="min-w-0">
-                <div class="font-bold truncate">#${i+1} <span style="color:${item.teamColor}">${esc(item.player.name)}</span> (${item.player.role} • ${item.player.paid}💰)</div>
-                <div class="text-[11px] text-slate-400">${esc(item.teamName)} • ${item.summary}</div>
+        if (state.doneStep === "WINNER") {
+          root.innerHTML = `
+            <div class="min-h-[340px] flex flex-col items-center justify-center text-center space-y-4 py-6">
+              <div class="text-6xl">🏆</div>
+              <div class="text-xs font-black tracking-widest uppercase text-amber-300">MAÇ SONUCU</div>
+              <div class="px-6 py-4 rounded-3xl border-2 shadow-2xl space-y-1.5" style="background:linear-gradient(135deg, ${winnerColor.primary}26, ${winnerColor.secondary}44);border-color:${winnerColor.primary}">
+                <div class="text-3xl sm:text-4xl font-black text-white">${winner ? esc(winner.name) : "BERABERE"}</div>
+                <div class="text-sm font-bold text-amber-300">${winner ? "KAZANDI!" : "DOSTLUK KAZANDI"}</div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-[10px] text-cyan-300 font-bold">F/P ${item.valueScore}</span>
-                <span class="px-2 py-0.5 rounded-lg font-black ${pesBadgeClass(item.pesRating)}">${item.pesRating.toFixed(1)}</span>
-              </div>
-            </div>`).join("")}
-        </div>
-        ${net.role === "HOST"
-          ? `<button onclick="hostStartAuction()" class="btn-tap w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-black">RÖVANŞ (YENİ TRANSFER)</button>`
-          : `<div class="text-center text-xs text-slate-400 font-bold py-2">Rövanş için ev sahibi bekleniyor...</div>`}
-      `;
+              <div class="text-lg font-black text-slate-200">${esc(t0.name)} ${state.pen.g1} - ${state.pen.g2} ${esc(t1.name)}</div>
+              <button onclick="state.doneStep='RATINGS';render()" class="btn-tap px-6 py-3 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm">OYUNCU REYTİNGLERİ →</button>
+            </div>
+          `;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="max-w-sm mx-auto space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div><h2 class="text-base font-black text-amber-400">OYUNCU REYTİNGLERİ</h2><div class="text-[11px] text-slate-400">${winner ? `${esc(winner.name)} • ` : ""}${esc(t0.name)} ${state.pen.g1} - ${state.pen.g2} ${esc(t1.name)}</div></div>
+              <button onclick="state.doneStep='WINNER';render()" class="px-2.5 py-1 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">← Kazanan</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/40"><div class="text-[9px] font-black text-emerald-300">💎 F/P YILDIZI</div><div class="font-bold truncate">${esc(bargain.player.name)} / ${bargain.player.rating}</div><div class="text-slate-300">${bargain.player.paid}💰 → ${bargain.ratingScore.toFixed(1)}</div></div>
+              <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/40"><div class="text-[9px] font-black text-amber-300">⭐ MAÇIN ADAMI</div><div class="font-bold truncate">${esc(mvp.player.name)} / ${mvp.player.rating}</div><div class="text-slate-300">${esc(mvp.summary)} → ${mvp.ratingScore.toFixed(1)}</div></div>
+            </div>
+            <div class="space-y-1 max-h-64 overflow-y-auto pr-0.5">${ratings.sort((a, b) => b.ratingScore - a.ratingScore).map(item => `<div class="flex items-center justify-between bg-slate-950/95 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs"><div class="min-w-0"><div class="font-bold truncate"><span style="color:${item.teamColor}">●</span> ${esc(item.player.name)} / ${item.player.rating} <span class="text-slate-400">(${item.player.paid}💰)</span></div><div class="text-[10px] text-slate-400">${esc(item.summary)}</div></div><span class="px-2 py-0.5 rounded-lg font-black ${ratingBadgeClass(item.ratingScore)}">${item.ratingScore.toFixed(1)}</span></div>`).join("")}</div>
+            ${(net.mode === "LOCAL" || net.role === "HOST") ? `<button onclick="hostStartAuction()" class="btn-tap w-full py-3 rounded-2xl bg-cyan-400 text-slate-950 font-black text-sm">YENİ MAÇ BAŞLAT</button>` : ""}
+          </div>
+        `;
+      }
     }
 
     render();
